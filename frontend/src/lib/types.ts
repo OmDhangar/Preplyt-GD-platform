@@ -98,6 +98,7 @@ export interface Session {
   price?: number;
   currency?: string;
   googleMeetUrl?: string;
+  posterUrl?: string;
   participants?: Participant[];
   participantCount?: number;
   maxParticipants?: number;
@@ -113,6 +114,7 @@ export interface Session {
   tags?: string[];
   createdBy?: string | User;
   attachments?: Attachment[];
+  isJoined?: boolean;
   reminderSent?: boolean;
   createdAt?: string;
   updatedAt?: string;

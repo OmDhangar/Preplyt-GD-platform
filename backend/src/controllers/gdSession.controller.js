@@ -460,6 +460,17 @@ exports.getSessionByJoinCode = asyncHandler(async (req, res, next) => {
   const s = session.toObject();
   delete s.googleMeetUrl;
 
+  let isJoined = false;
+  if (req.user) {
+    const participant = await SessionParticipant.findOne({
+      sessionId: session._id,
+      studentId: req.user._id,
+      status: { $in: [PARTICIPANT_STATUS.REGISTERED, PARTICIPANT_STATUS.ATTENDED] },
+    });
+    isJoined = !!participant;
+  }
+  s.isJoined = isJoined;
+
   success(res, { session: s });
 });
 
@@ -468,6 +479,17 @@ exports.joinSession = asyncHandler(async (req, res, next) => {
   const session = await GdSession.findById(req.params.sessionId)
     .populate('instructorId', 'name email');
   if (!session) return next(new AppError('Session not found.', 404));
+
+  // Check if student is already registered
+  const existingParticipant = await SessionParticipant.findOne({
+    sessionId: session._id,
+    studentId: req.user._id,
+    status: { $in: [PARTICIPANT_STATUS.REGISTERED, PARTICIPANT_STATUS.ATTENDED] },
+  });
+
+  if (existingParticipant) {
+    return success(res, { participant: existingParticipant }, 'Already joined session');
+  }
 
   if (session.requiresPayment) {
     return next(new AppError('This session requires payment. Use the payment flow to join.', 400));

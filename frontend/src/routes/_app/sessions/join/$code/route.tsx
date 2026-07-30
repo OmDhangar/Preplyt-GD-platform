@@ -23,11 +23,17 @@ function JoinSession() {
 
   useEffect(() => {
     apiGet<{ session: Session }>(`/sessions/join/${code}`)
-      .then(({ data }) => setSession(data.session))
+      .then(({ data }) => {
+        setSession(data.session);
+        if (data.session.isJoined) {
+          setPaid(true);
+          navigate({ to: "/sessions/$id", params: { id: data.session._id } });
+        }
+      })
       .catch((e) =>
         toast.error(e instanceof ApiError ? e.message : "Invalid code"),
       );
-  }, [code]);
+  }, [code, navigate]);
 
   const enroll = async () => {
     if (!session || !user) return;
@@ -63,10 +69,12 @@ function JoinSession() {
               razorpaySignature: res.razorpay_signature,
             });
             setPaid(true);
-            toast.success("Payment verified");
-            await enroll();
+            toast.success("Payment verified! Redirecting to session...");
+            navigate({ to: "/sessions/$id", params: { id: session._id } });
           } catch (e) {
             toast.error(e instanceof ApiError ? e.message : "Verify failed");
+          } finally {
+            setLoading(false);
           }
         },
         onDismiss: () => setLoading(false),

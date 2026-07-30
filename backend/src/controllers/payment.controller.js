@@ -151,6 +151,14 @@ exports.verifyPayment = asyncHandler(async (req, res, next) => {
     $addToSet: { students: payment.userId }
   });
 
+  // Update student stats
+  const StudentProfile = require('../models/StudentProfile');
+  await StudentProfile.findOneAndUpdate(
+    { userId: payment.userId },
+    { $inc: { 'stats.totalSessionsJoined': 1 } },
+    { upsert: true }
+  ).catch(() => {});
+
   // Notify student
   await Notification.create({
     userId:  payment.userId,
