@@ -24,7 +24,9 @@ const allowedOrigins = [
   'http://localhost:8080',
   'http://localhost:5173',
   'http://localhost:3000',
-  'https://preplyt-gd-platform.vercel.app'
+  'https://preplyt.com',
+  'https://www.preplyt.com',
+  'https://preplyt-gd-platform.vercel.app',
 ].filter(Boolean);
 
 app.use(cors({
@@ -118,6 +120,10 @@ if (!fs.existsSync(postersDir)) {
 
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 app.use('/posters', express.static(postersDir));
+
+// Also mount under /api/ so Nginx reverse proxies it automatically without extra config
+app.use('/api/uploads', express.static(path.join(__dirname, '../uploads')));
+app.use('/api/posters', express.static(postersDir));
 
 // ── API routes ─────────────────────────────────────────────────────────────────
 app.use('/api', routes);

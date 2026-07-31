@@ -9,6 +9,7 @@ import { Plus, Calendar, Video, Award, Key, ArrowRight, User } from "lucide-reac
 import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";
 import { toast } from "sonner";
+import { getMediaUrl } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/sessions/")({
   ssr: false,
@@ -121,7 +122,7 @@ function SessionsList() {
                 <div className="space-y-3">
                   {s.posterUrl && (
                     <div className="w-full h-32 rounded-xl overflow-hidden mb-3 border border-hairline-light shrink-0">
-                      <img src={s.posterUrl} alt={s.title} className="w-full h-full object-cover" />
+                      <img src={getMediaUrl(s.posterUrl)} alt={s.title} className="w-full h-full object-cover" />
                     </div>
                   )}
                   <div className="flex items-start justify-between gap-2">
@@ -264,7 +265,7 @@ function SessionsList() {
               <div className="space-y-3">
                 {s.posterUrl && (
                   <div className="w-full h-32 rounded-xl overflow-hidden mb-3 border border-hairline-light shrink-0">
-                    <img src={s.posterUrl} alt={s.title} className="w-full h-full object-cover" />
+                    <img src={getMediaUrl(s.posterUrl)} alt={s.title} className="w-full h-full object-cover" />
                   </div>
                 )}
                 <div className="flex items-start justify-between gap-2">

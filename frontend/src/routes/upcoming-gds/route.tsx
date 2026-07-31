@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { NotificationBell } from "@/components/layout/NotificationBell";
+import { getMediaUrl } from "@/lib/utils";
 
 export const Route = createFileRoute("/upcoming-gds")({
   ssr: false,
@@ -223,7 +224,7 @@ function PublicUpcomingGdsPage() {
 
                   {s.posterUrl && (
                     <div className="w-full h-40 rounded-xl overflow-hidden mb-4 border border-white/10 shrink-0">
-                      <img src={s.posterUrl} alt={s.title} className="w-full h-full object-cover animate-fade-in" />
+                      <img src={getMediaUrl(s.posterUrl)} alt={s.title} className="w-full h-full object-cover animate-fade-in" />
                     </div>
                   )}
 

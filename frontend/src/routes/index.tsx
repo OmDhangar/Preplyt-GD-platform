@@ -7,6 +7,7 @@ import type { Session } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { CornerPillBadge } from "@/components/brand/CornerPillBadge";
 import { useState, useEffect } from "react";
+import { getMediaUrl } from "@/lib/utils";
 import {
   ArrowRight,
   CheckCircle2,
@@ -518,7 +519,7 @@ function LandingPage() {
 
                       {s.posterUrl && (
                         <div className="w-full h-40 rounded-xl overflow-hidden mb-4 border border-white/10 shrink-0">
-                          <img src={s.posterUrl} alt={s.title} className="w-full h-full object-cover animate-fade-in" />
+                          <img src={getMediaUrl(s.posterUrl)} alt={s.title} className="w-full h-full object-cover animate-fade-in" />
                         </div>
                       )}
 

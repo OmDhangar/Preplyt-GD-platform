@@ -652,7 +652,7 @@ exports.uploadPoster = asyncHandler(async (req, res, next) => {
     return next(new AppError('No poster file uploaded.', 400));
   }
 
-  const posterUrl = `${req.protocol}://${req.get('host')}/posters/${req.file.filename}`;
+  const posterUrl = `${req.protocol}://${req.get('host')}/api/posters/${req.file.filename}`;
   success(res, { posterUrl }, 'Poster uploaded successfully');
 });
 

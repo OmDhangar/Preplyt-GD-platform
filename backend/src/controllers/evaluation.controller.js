@@ -286,9 +286,12 @@ exports.getPublishedResults = asyncHandler(async (req, res, next) => {
 
   const filter = { sessionId, status: EVALUATION_STATUS.PUBLISHED };
 
-  // Students can only see their own results
+  // Students can only see their own results, and only from session instructors
   if (req.user.role === ROLES.STUDENT) {
     filter.studentId = req.user._id;
+    // Only show evaluations from the session's instructors (not from peers)
+    const instructorIds = [session.instructorId, ...(session.coInstructors || [])];
+    filter.instructorId = { $in: instructorIds };
   }
 
   const records = await EvaluationRecord

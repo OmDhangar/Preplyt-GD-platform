@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/useAuth";
+import { getMediaUrl } from "@/lib/utils";
 import {
   Select,
   SelectContent,
@@ -208,7 +209,7 @@ function NewSession() {
               <div className="relative w-full flex items-center justify-between gap-4 p-2 bg-white rounded-lg border border-hairline-light">
                 <div className="flex items-center gap-3">
                   <div className="w-16 h-16 rounded-md overflow-hidden bg-slate-100 border border-hairline-light shrink-0">
-                    <img src={form.posterUrl} alt="Poster preview" className="w-full h-full object-cover" />
+                    <img src={getMediaUrl(form.posterUrl)} alt="Poster preview" className="w-full h-full object-cover" />
                   </div>
                   <div className="min-w-0">
                     <span className="text-xs text-text-muted-light block">Uploaded Poster</span>
