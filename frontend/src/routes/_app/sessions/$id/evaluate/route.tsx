@@ -127,10 +127,10 @@ function EvaluatePage() {
 
   const fields = useMemo(() => {
     const baseFields = template?.fields ?? [];
-    const missing = STANDARD_FIELDS.filter(
-      (sf) => !baseFields.some((bf) => bf.fieldId === sf.fieldId)
-    );
-    return [...baseFields, ...missing];
+    // Only fall back to STANDARD_FIELDS when the template has no fields at all.
+    // Do NOT append them when the template already has its own fields, even if
+    // their fieldIds differ from the STANDARD_FIELDS ids — that would cause duplicates.
+    return baseFields.length > 0 ? baseFields : STANDARD_FIELDS;
   }, [template]);
 
   const [showCustomParamModal, setShowCustomParamModal] = useState(false);

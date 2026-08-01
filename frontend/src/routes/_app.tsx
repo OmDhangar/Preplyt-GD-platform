@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_app")({
     if (!accessToken) {
       throw redirect({
         to: "/auth/login",
-        search: { redirect: location.href },
+        search: { redirect: location.pathname + location.search },
       });
     }
   },

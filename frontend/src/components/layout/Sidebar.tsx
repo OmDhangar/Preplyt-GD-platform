@@ -15,6 +15,7 @@ import {
   FolderKanban,
   Building2,
   BarChart3,
+  Home,
 } from "lucide-react";
 
 export function Sidebar() {
@@ -23,6 +24,7 @@ export function Sidebar() {
   const { isCollapsed, toggleCollapsed, isOpenMobile, closeMobile } = useSidebarStore();
 
   const items = [
+    { to: "/", label: "Home", Icon: Home, exact: true },
     { to: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
     { to: "/sessions", label: "Sessions", Icon: Users },
     ...(role === "instructor" || role === "admin"
@@ -59,8 +61,8 @@ export function Sidebar() {
         </div>
 
         <nav className="flex flex-col gap-1 flex-1">
-          {items.map(({ to, label, Icon }) => {
-            const active = loc.pathname.startsWith(to);
+          {items.map(({ to, label, Icon, exact }) => {
+            const active = exact ? loc.pathname === to : loc.pathname.startsWith(to);
             return (
               <Link
                 key={to}
@@ -159,8 +161,8 @@ export function Sidebar() {
 
           {/* Navigation Links */}
           <nav className="flex flex-col gap-1 flex-1">
-            {items.map(({ to, label, Icon }) => {
-              const active = loc.pathname.startsWith(to);
+            {items.map(({ to, label, Icon, exact }) => {
+              const active = exact ? loc.pathname === to : loc.pathname.startsWith(to);
               return (
                 <Link
                   key={to}
