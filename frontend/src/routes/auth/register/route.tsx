@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +30,7 @@ function RegisterPage() {
   const [showGoogleMock, setShowGoogleMock] = useState(false);
   const [googleEmail, setGoogleEmail] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const googleReadyRef = useRef(false);
 
   const roleRef = useRef(role);
 
@@ -37,13 +38,14 @@ function RegisterPage() {
     roleRef.current = role;
   }, [role]);
 
-  useEffect(() => {
+  // Load and initialize Google Sign-In SDK once on mount
+  const ensureGoogleReady = useCallback(async (): Promise<boolean> => {
     const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-    if (!clientId) return;
+    if (!clientId) return false;
 
-    const loadAndInitGoogle = async () => {
-      try {
-        if (!(window as any).google) {
+    try {
+      if (!(window as any).google) {
+        if (!document.querySelector('script[src="https://accounts.google.com/gsi/client"]')) {
           await new Promise<void>((resolve, reject) => {
             const script = document.createElement("script");
             script.src = "https://accounts.google.com/gsi/client";
@@ -53,26 +55,39 @@ function RegisterPage() {
             script.onerror = () => reject(new Error("Failed to load Google SDK script"));
             document.body.appendChild(script);
           });
-        }
-
-        if (!(window as any).googleInitialized) {
-          (window as any).google.accounts.id.initialize({
-            client_id: clientId,
-            callback: (response: any) => {
-              if (typeof (window as any).onGoogleCredential === "function") {
-                (window as any).onGoogleCredential(response);
-              }
-            },
+        } else {
+          await new Promise<void>((resolve) => {
+            const check = setInterval(() => {
+              if ((window as any).google) { clearInterval(check); resolve(); }
+            }, 50);
+            setTimeout(() => { clearInterval(check); resolve(); }, 5000);
           });
-          (window as any).googleInitialized = true;
         }
-      } catch (err) {
-        console.error("Failed to initialize Google Sign-In SDK:", err);
       }
-    };
 
-    loadAndInitGoogle();
+      if (!(window as any).google) return false;
+
+      (window as any).google.accounts.id.initialize({
+        client_id: clientId,
+        callback: (response: any) => {
+          if (typeof (window as any).onGoogleCredential === "function") {
+            (window as any).onGoogleCredential(response);
+          }
+        },
+        use_fedcm_for_prompt: true,
+      });
+
+      googleReadyRef.current = true;
+      return true;
+    } catch (err) {
+      console.error("Failed to initialize Google Sign-In SDK:", err);
+      return false;
+    }
   }, []);
+
+  useEffect(() => {
+    ensureGoogleReady();
+  }, [ensureGoogleReady]);
 
   useEffect(() => {
     (window as any).onGoogleCredential = async (response: any) => {
@@ -121,37 +136,70 @@ function RegisterPage() {
       setShowGoogleMock(true);
       return;
     }
-    
+
     setLoading(true);
     try {
-      if (!(window as any).google) {
-        await new Promise<void>((resolve, reject) => {
-          const script = document.createElement("script");
-          script.src = "https://accounts.google.com/gsi/client";
-          script.async = true;
-          script.defer = true;
-          script.onload = () => resolve();
-          script.onerror = () => reject(new Error("Failed to load Google SDK script"));
-          document.body.appendChild(script);
-        });
+      const ready = await ensureGoogleReady();
+      if (!ready) {
+        toast.error("Failed to load Google Sign-In SDK.");
+        setLoading(false);
+        return;
       }
 
-      if (!(window as any).googleInitialized) {
-        (window as any).google.accounts.id.initialize({
-          client_id: clientId,
-          callback: (response: any) => {
-            if (typeof (window as any).onGoogleCredential === "function") {
-              (window as any).onGoogleCredential(response);
+      (window as any).google.accounts.id.prompt((notification: any) => {
+        if (notification.isNotDisplayed()) {
+          const reason = notification.getNotDisplayedReason();
+          console.warn("Google One Tap not displayed:", reason);
+
+          const oauthUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+          oauthUrl.searchParams.set("client_id", clientId);
+          oauthUrl.searchParams.set("redirect_uri", window.location.origin + "/auth/google/callback");
+          oauthUrl.searchParams.set("response_type", "id_token");
+          oauthUrl.searchParams.set("scope", "openid email profile");
+          oauthUrl.searchParams.set("nonce", crypto.randomUUID());
+          oauthUrl.searchParams.set("prompt", "select_account");
+
+          const popup = window.open(
+            oauthUrl.toString(),
+            "googleLogin",
+            "width=500,height=600,menubar=no,toolbar=no"
+          );
+
+          if (!popup) {
+            toast.error("Popup blocked. Please allow popups for this site.");
+            setLoading(false);
+            return;
+          }
+
+          const messageHandler = (event: MessageEvent) => {
+            if (event.origin !== window.location.origin) return;
+            if (event.data?.type === "GOOGLE_ID_TOKEN" && event.data?.credential) {
+              window.removeEventListener("message", messageHandler);
+              if (typeof (window as any).onGoogleCredential === "function") {
+                (window as any).onGoogleCredential({ credential: event.data.credential });
+              }
             }
-          },
-        });
-        (window as any).googleInitialized = true;
-      }
+          };
+          window.addEventListener("message", messageHandler);
 
-      (window as any).google.accounts.id.prompt();
+          const pollClose = setInterval(() => {
+            if (popup.closed) {
+              clearInterval(pollClose);
+              window.removeEventListener("message", messageHandler);
+              setLoading(false);
+            }
+          }, 500);
+        } else if (notification.isSkippedMoment()) {
+          console.warn("Google One Tap skipped:", notification.getSkippedReason());
+          setLoading(false);
+        } else if (notification.isDismissedMoment()) {
+          console.warn("Google One Tap dismissed:", notification.getDismissedReason());
+          setLoading(false);
+        }
+      });
     } catch (err) {
-      toast.error("Failed to load Google Sign-In SDK.");
-    } finally {
+      console.error("Google login error:", err);
+      toast.error("Failed to initialize Google Sign-In.");
       setLoading(false);
     }
   };
@@ -204,21 +252,21 @@ function RegisterPage() {
           ))}
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="name" className="text-white/80">Full name</Label>
-          <Input id="name" required value={name}
+          <Label htmlFor="reg-name" className="text-white/80">Full name</Label>
+          <Input id="reg-name" name="reg-name" autoComplete="name" required value={name}
             onChange={(e) => setName(e.target.value)}
             className="bg-bg-dark border-white/10 text-white" />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="email" className="text-white/80">Email</Label>
-          <Input id="email" type="email" required value={email}
+          <Label htmlFor="reg-email" className="text-white/80">Email</Label>
+          <Input id="reg-email" name="reg-email" type="email" autoComplete="email" required value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="bg-bg-dark border-white/10 text-white" />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="password" className="text-white/80">Password</Label>
+          <Label htmlFor="reg-password" className="text-white/80">Password</Label>
           <div className="relative">
-            <Input id="password" type={showPassword ? "text" : "password"} required minLength={6} value={password}
+            <Input id="reg-password" name="reg-password" type={showPassword ? "text" : "password"} autoComplete="new-password" required minLength={6} value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="bg-bg-dark border-white/10 text-white pr-10" />
             <button
@@ -311,6 +359,7 @@ function RegisterPage() {
                 <Input
                   id="google-custom-email"
                   type="email"
+                  autoComplete="off"
                   required
                   placeholder="name@gmail.com"
                   value={googleEmail}

@@ -11,12 +11,43 @@ export const Route = createFileRoute("/auth/google/callback")({
   component: GoogleCallback,
 });
 
+/**
+ * Extracts a parameter from the URL hash fragment.
+ * Google's implicit grant returns params like: #id_token=xxx&token_type=Bearer
+ */
+function getHashParam(name: string): string | null {
+  const hash = window.location.hash.substring(1); // remove leading '#'
+  const params = new URLSearchParams(hash);
+  return params.get(name);
+}
+
 function GoogleCallback() {
   const { code } = Route.useSearch();
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
   const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
+    // ── Handle implicit grant ID token (login/signup popup fallback) ──
+    const idToken = getHashParam("id_token");
+    if (idToken && window.opener) {
+      // Send the credential back to the opener (login/register page)
+      window.opener.postMessage(
+        { type: "GOOGLE_ID_TOKEN", credential: idToken },
+        window.location.origin
+      );
+      setStatus("success");
+      setTimeout(() => window.close(), 800);
+      return;
+    }
+
+    // If there's an id_token but no opener, redirect to the main login page
+    // (user may have navigated here directly)
+    if (idToken && !window.opener) {
+      window.location.replace("/auth/login");
+      return;
+    }
+
+    // ── Handle Calendar OAuth code exchange ──
     const handleExchange = async () => {
       if (!code) {
         setStatus("error");
