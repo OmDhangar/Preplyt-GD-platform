@@ -47,6 +47,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/pricing" className="hover:text-accent-teal transition-colors duration-200">
+                  Pricing
+                </Link>
+              </li>
+              <li>
                 <Link to="/upcoming-gds" className="hover:text-accent-teal transition-colors duration-200">
                   Upcoming GDs
                 </Link>

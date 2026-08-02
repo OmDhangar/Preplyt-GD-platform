@@ -236,6 +236,7 @@ function LandingPage() {
           </div>
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-text-muted-dark">
             <Link to="/upcoming-gds" className="hover:text-text-on-dark transition">Upcoming GDs</Link>
+            <Link to="/pricing" className="hover:text-text-on-dark transition">Pricing</Link>
             <Link to="/about-us" className="hover:text-text-on-dark transition">About Us</Link>
             <Link to="/b2b" className="hover:text-text-on-dark transition">For Institutes</Link>
             <a href="#how-it-works" className="hover:text-text-on-dark transition">How it works</a>
@@ -307,7 +308,9 @@ function LandingPage() {
                 </button>
               </div>
               <nav className="flex flex-col gap-4 text-base font-medium text-text-muted-dark">
+                <Link to="/" onClick={() => setMenuOpen(false)} className="hover:text-text-on-dark transition">Home</Link>
                 <Link to="/upcoming-gds" onClick={() => setMenuOpen(false)} className="hover:text-text-on-dark transition">Upcoming GDs</Link>
+                <Link to="/pricing" onClick={() => setMenuOpen(false)} className="hover:text-text-on-dark transition">Pricing</Link>
                 <Link to="/about-us" onClick={() => setMenuOpen(false)} className="hover:text-text-on-dark transition">About Us</Link>
                 <Link to="/b2b" onClick={() => setMenuOpen(false)} className="hover:text-text-on-dark transition">For Institutes</Link>
                 <a href="#how-it-works" onClick={() => setMenuOpen(false)} className="hover:text-text-on-dark transition">How it works</a>

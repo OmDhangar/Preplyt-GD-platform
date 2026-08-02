@@ -101,6 +101,7 @@ function AboutUsPage() {
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-text-muted-dark">
             <Link to="/" className="hover:text-text-on-dark transition">Home</Link>
             <Link to="/upcoming-gds" className="hover:text-text-on-dark transition">Upcoming GDs</Link>
+            <Link to="/pricing" className="hover:text-text-on-dark transition">Pricing</Link>
             <Link to="/about-us" className="text-accent-teal font-semibold transition">About Us</Link>
             <a href="/#how-it-works" className="hover:text-text-on-dark transition">How it works</a>
             <a href="/#mentors" className="hover:text-text-on-dark transition">Meet Mentors</a>
@@ -172,6 +173,7 @@ function AboutUsPage() {
               <nav className="flex flex-col gap-4 text-base font-medium text-text-muted-dark">
                 <Link to="/" onClick={() => setMenuOpen(false)} className="hover:text-text-on-dark transition">Home</Link>
                 <Link to="/upcoming-gds" onClick={() => setMenuOpen(false)} className="hover:text-text-on-dark transition">Upcoming GDs</Link>
+                <Link to="/pricing" onClick={() => setMenuOpen(false)} className="hover:text-text-on-dark transition">Pricing</Link>
                 <Link to="/about-us" onClick={() => setMenuOpen(false)} className="hover:text-text-on-dark transition">About Us</Link>
                 <a href="/#how-it-works" onClick={() => setMenuOpen(false)} className="hover:text-text-on-dark transition">How it works</a>
                 <a href="/#mentors" onClick={() => setMenuOpen(false)} className="hover:text-text-on-dark transition">Meet Mentors</a>

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as UpcomingGdsRouteRouteImport } from './routes/upcoming-gds/route'
+import { Route as PricingRouteRouteImport } from './routes/pricing/route'
 import { Route as B2bRouteRouteImport } from './routes/b2b/route'
 import { Route as AboutUsRouteRouteImport } from './routes/about-us/route'
 import { Route as IndexRouteImport } from './routes/index'
@@ -48,6 +49,11 @@ const AppRoute = AppRouteImport.update({
 const UpcomingGdsRouteRoute = UpcomingGdsRouteRouteImport.update({
   id: '/upcoming-gds',
   path: '/upcoming-gds',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRouteRoute = PricingRouteRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const B2bRouteRoute = B2bRouteRouteImport.update({
@@ -210,6 +216,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about-us': typeof AboutUsRouteRoute
   '/b2b': typeof B2bRouteRoute
+  '/pricing': typeof PricingRouteRoute
   '/upcoming-gds': typeof UpcomingGdsRouteRoute
   '/dashboard': typeof AppDashboardRouteRoute
   '/notifications': typeof AppNotificationsRouteRoute
@@ -242,6 +249,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about-us': typeof AboutUsRouteRoute
   '/b2b': typeof B2bRouteRoute
+  '/pricing': typeof PricingRouteRoute
   '/upcoming-gds': typeof UpcomingGdsRouteRoute
   '/dashboard': typeof AppDashboardRouteRoute
   '/notifications': typeof AppNotificationsRouteRoute
@@ -274,6 +282,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about-us': typeof AboutUsRouteRoute
   '/b2b': typeof B2bRouteRoute
+  '/pricing': typeof PricingRouteRoute
   '/upcoming-gds': typeof UpcomingGdsRouteRoute
   '/_app': typeof AppRouteWithChildren
   '/_app/dashboard': typeof AppDashboardRouteRoute
@@ -309,6 +318,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about-us'
     | '/b2b'
+    | '/pricing'
     | '/upcoming-gds'
     | '/dashboard'
     | '/notifications'
@@ -341,6 +351,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about-us'
     | '/b2b'
+    | '/pricing'
     | '/upcoming-gds'
     | '/dashboard'
     | '/notifications'
@@ -372,6 +383,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about-us'
     | '/b2b'
+    | '/pricing'
     | '/upcoming-gds'
     | '/_app'
     | '/_app/dashboard'
@@ -406,6 +418,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutUsRouteRoute: typeof AboutUsRouteRoute
   B2bRouteRoute: typeof B2bRouteRoute
+  PricingRouteRoute: typeof PricingRouteRoute
   UpcomingGdsRouteRoute: typeof UpcomingGdsRouteRoute
   AppRoute: typeof AppRouteWithChildren
   AuthForgotPasswordRouteRoute: typeof AuthForgotPasswordRouteRoute
@@ -430,6 +443,13 @@ declare module '@tanstack/react-router' {
       path: '/upcoming-gds'
       fullPath: '/upcoming-gds'
       preLoaderRoute: typeof UpcomingGdsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/b2b': {
@@ -701,6 +721,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutUsRouteRoute: AboutUsRouteRoute,
   B2bRouteRoute: B2bRouteRoute,
+  PricingRouteRoute: PricingRouteRoute,
   UpcomingGdsRouteRoute: UpcomingGdsRouteRoute,
   AppRoute: AppRouteWithChildren,
   AuthForgotPasswordRouteRoute: AuthForgotPasswordRouteRoute,
