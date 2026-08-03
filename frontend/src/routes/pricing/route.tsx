@@ -3,7 +3,8 @@ import { Footer } from "@/components/layout/Footer";
 import { useAuthStore } from "@/lib/auth-store";
 import { Button } from "@/components/ui/button";
 import { CornerPillBadge } from "@/components/brand/CornerPillBadge";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSubscriptionStore } from "@/lib/subscription-store";
 import {
   CheckCircle2,
   Sparkles,
@@ -23,6 +24,8 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { NotificationBell } from "@/components/layout/NotificationBell";
 import { toast } from "sonner";
+import { apiPost } from "@/lib/api";
+import { openRazorpay } from "@/lib/razorpay";
 
 export const Route = createFileRoute("/pricing")({
   ssr: false,
@@ -41,14 +44,30 @@ function PricingPage() {
   const { accessToken } = useAuthStore();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { subscription, fetchSubscription } = useSubscriptionStore();
+
+  useEffect(() => {
+    if (user && user.role === "student" && !subscription) {
+      fetchSubscription();
+    }
+  }, [user, subscription, fetchSubscription]);
 
   const handleLogout = async () => {
     await logout();
     navigate({ to: "/auth/login" });
   };
 
-  const handlePlanSelection = (planName: string, price: string) => {
-    if (!accessToken) {
+  const mapNameToKey = (name: string): string => {
+    switch (name.toLowerCase()) {
+      case "starter": return "starter";
+      case "placement crack": return "placement_crack";
+      case "pro": return "pro";
+      default: return "single_gd";
+    }
+  };
+
+  const handlePlanSelection = async (planName: string, price: string) => {
+    if (!accessToken || !user) {
       toast.info("Please login or register to purchase a plan.");
       navigate({
         to: "/auth/login",
@@ -57,10 +76,56 @@ function PricingPage() {
       return;
     }
 
-    toast.success(`Simulating checkout flow for ${planName} plan...`);
-    setTimeout(() => {
-      toast.info(`Checkout simulated successfully for ₹${price}. (UI-only sandbox mode)`);
-    }, 1000);
+    const planKey = mapNameToKey(planName);
+
+    try {
+      toast.loading(`Initiating order for ${planName} plan...`, { id: "checkout" });
+      
+      const order = await apiPost<{
+        paymentId: string;
+        orderId: string;
+        amount: number;
+        currency: string;
+        key?: string;
+        planName: string;
+      }>("/payments/order/plan", { planKey });
+
+      toast.dismiss("checkout");
+
+      await openRazorpay({
+        order: {
+          key: order.key,
+          orderId: order.orderId,
+          amount: order.amount,
+          currency: order.currency,
+        },
+        user: {
+          name: user.name,
+          email: user.email,
+        },
+        description: `${order.planName} Plan Purchase`,
+        onSuccess: async (rzpRes) => {
+          toast.loading("Verifying payment transaction...", { id: "verify" });
+          try {
+            await apiPost("/payments/verify/plan", {
+              paymentId: order.paymentId,
+              orderId: rzpRes.razorpay_order_id,
+              razorpayPaymentId: rzpRes.razorpay_payment_id,
+              razorpaySignature: rzpRes.razorpay_signature,
+            });
+            toast.success("Payment verified! Subscription activated.", { id: "verify" });
+            navigate({ to: "/dashboard" });
+          } catch (err: any) {
+            toast.error(err.message || "Payment verification failed.", { id: "verify" });
+          }
+        },
+        onDismiss: () => {
+          toast.error("Checkout cancelled.");
+        }
+      });
+    } catch (err: any) {
+      toast.error(err.message || "Could not initiate payment order.", { id: "checkout" });
+    }
   };
 
   const plans = [
@@ -174,24 +239,35 @@ function PricingPage() {
                   <CornerPillBadge tone="teal" className="hidden sm:inline-flex">{user.role}</CornerPillBadge>
                 )}
                 <NotificationBell />
-                <Link
-                  to="/dashboard"
-                  className="h-8 w-8 rounded-full overflow-hidden flex items-center justify-center border border-hairline-dark bg-surface-dark hover:border-accent-teal transition cursor-pointer shrink-0"
-                  title="Dashboard"
-                >
-                  {user.avatar ? (
-                    <img
-                      src={user.avatar}
-                      alt={user.name}
-                      className="h-full w-full object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    <span className="text-xs font-bold text-text-on-dark font-display">
-                      {getInitials(user.name)}
+                <div className="relative shrink-0">
+                  <Link
+                    to="/dashboard"
+                    className={`h-8 w-8 rounded-full overflow-hidden flex items-center justify-center border bg-surface-dark hover:border-accent-teal transition cursor-pointer shrink-0 ${
+                      subscription && subscription.planKey !== "free_trial"
+                        ? "ring-2 ring-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)] border-amber-400"
+                        : "border-hairline-dark"
+                    }`}
+                    title="Dashboard"
+                  >
+                    {user.avatar ? (
+                      <img
+                        src={user.avatar}
+                        alt={user.name}
+                        className="h-full w-full object-cover"
+                        referrerPolicy="no-referrer"
+                      />
+                    ) : (
+                      <span className="text-xs font-bold text-text-on-dark font-display">
+                        {getInitials(user.name)}
+                      </span>
+                    )}
+                  </Link>
+                  {subscription && subscription.planKey !== "free_trial" && (
+                    <span className="absolute -bottom-1 -right-1 h-3.5 w-3.5 bg-amber-500 rounded-full border border-bg-dark flex items-center justify-center text-[8px] text-white font-extrabold shadow-glow-teal pointer-events-none" title={`${subscription.planKey.toUpperCase()} Member`}>
+                      ★
                     </span>
                   )}
-                </Link>
+                </div>
                 <button
                   onClick={handleLogout}
                   className="p-2 rounded-lg text-text-muted-dark hover:text-text-on-dark hover:bg-surface-dark transition cursor-pointer"

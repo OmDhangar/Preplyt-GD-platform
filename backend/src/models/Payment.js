@@ -11,11 +11,21 @@ const paymentSchema = new mongoose.Schema(
     sessionId: {
       type:     mongoose.Schema.Types.ObjectId,
       ref:      'GdSession',
-      required: true,
+      required: false,
     },
     participantId: {
       type:    mongoose.Schema.Types.ObjectId,
       ref:     'SessionParticipant',
+      default: null,
+    },
+    paymentType: {
+      type:    String,
+      enum:    ['session', 'plan'],
+      default: 'session',
+    },
+    planKey: {
+      type:    String,
+      enum:    ['starter', 'placement_crack', 'pro', 'single_gd'],
       default: null,
     },
 

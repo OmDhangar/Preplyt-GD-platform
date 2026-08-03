@@ -4,6 +4,8 @@ import { useSidebarStore } from "@/lib/sidebar-store";
 import { CornerPillBadge } from "@/components/brand/CornerPillBadge";
 import { NotificationBell } from "./NotificationBell";
 import { LogOut, Menu } from "lucide-react";
+import { useEffect } from "react";
+import { useSubscriptionStore } from "@/lib/subscription-store";
 
 const getInitials = (name: string) => {
   if (!name) return "";
@@ -16,6 +18,19 @@ export function TopNav() {
   const { user, logout } = useAuth();
   const router = useRouter();
   const { toggleCollapsed, toggleMobile } = useSidebarStore();
+  const { subscription, fetchSubscription, clear: clearSubscription } = useSubscriptionStore();
+
+  useEffect(() => {
+    if (user && user.role === "student" && !subscription) {
+      fetchSubscription();
+    }
+  }, [user, subscription, fetchSubscription]);
+
+  const onLogout = async () => {
+    clearSubscription();
+    await logout();
+    router.navigate({ to: "/auth/login" });
+  };
 
   const handleMenuClick = () => {
     if (typeof window !== "undefined" && window.innerWidth < 768) {
@@ -23,11 +38,6 @@ export function TopNav() {
     } else {
       toggleCollapsed();
     }
-  };
-
-  const onLogout = async () => {
-    await logout();
-    router.navigate({ to: "/auth/login" });
   };
 
   return (
@@ -59,24 +69,35 @@ export function TopNav() {
           )}
           <NotificationBell />
           {user && (
-            <Link
-              to="/dashboard"
-              className="h-8 w-8 rounded-full overflow-hidden flex items-center justify-center border border-hairline-dark bg-surface-dark hover:border-accent-teal transition cursor-pointer"
-              title="Dashboard"
-            >
-              {user.avatar ? (
-                <img
-                  src={user.avatar}
-                  alt={user.name}
-                  className="h-full w-full object-cover"
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                <span className="text-xs font-bold text-text-on-dark font-display">
-                  {getInitials(user.name)}
+            <div className="relative shrink-0">
+              <Link
+                to="/dashboard"
+                className={`h-8 w-8 rounded-full overflow-hidden flex items-center justify-center border bg-surface-dark hover:border-accent-teal transition cursor-pointer ${
+                  subscription && subscription.planKey !== "free_trial"
+                    ? "ring-2 ring-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)] border-amber-400"
+                    : "border-hairline-dark"
+                }`}
+                title="Dashboard"
+              >
+                {user.avatar ? (
+                  <img
+                    src={user.avatar}
+                    alt={user.name}
+                    className="h-full w-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <span className="text-xs font-bold text-text-on-dark font-display">
+                    {getInitials(user.name)}
+                  </span>
+                )}
+              </Link>
+              {subscription && subscription.planKey !== "free_trial" && (
+                <span className="absolute -bottom-1 -right-1 h-3.5 w-3.5 bg-amber-500 rounded-full border border-bg-dark flex items-center justify-center text-[8px] text-white font-extrabold shadow-glow-teal pointer-events-none" title={`${subscription.planKey.toUpperCase()} Member`}>
+                  ★
                 </span>
               )}
-            </Link>
+            </div>
           )}
           <button
             onClick={onLogout}

@@ -295,6 +295,30 @@ exports.deleteSession = asyncHandler(async (req, res, next) => {
     }
   }
 
+  // Refund credits for any participant who booked via credit
+  const pList = await SessionParticipant.find({ sessionId: session._id, paymentMethod: 'credit' });
+  const Subscription = require('../models/Subscription');
+  const Notification = require('../models/Notification');
+  
+  for (const p of pList) {
+    if (p.creditTypeUsed) {
+      const field = p.creditTypeUsed === 'gd' ? 'gdCredits' : 'piCredits';
+      await Subscription.findOneAndUpdate(
+        { userId: p.studentId },
+        { $inc: { [field]: 1 } }
+      );
+      
+      // Notify student of refund
+      await Notification.create({
+        userId: p.studentId,
+        type: 'system',
+        title: 'Session Cancelled & Credit Refunded',
+        message: `The session "${session.title}" was cancelled, and 1 ${p.creditTypeUsed.toUpperCase()} credit has been refunded to your balance.`,
+        data: { sessionId: session._id },
+      });
+    }
+  }
+
   await session.deleteOne();
   await SessionParticipant.deleteMany({ sessionId: session._id });
 
@@ -491,8 +515,37 @@ exports.joinSession = asyncHandler(async (req, res, next) => {
     return success(res, { participant: existingParticipant }, 'Already joined session');
   }
 
+  let creditTypeUsed = null;
+  let subscription = null;
+
   if (session.requiresPayment) {
-    return next(new AppError('This session requires payment. Use the payment flow to join.', 400));
+    // 1. Check if they paid directly for this session
+    const Payment = require('../models/Payment');
+    const directPayment = await Payment.findOne({
+      userId: req.user._id,
+      sessionId: session._id,
+      status: 'paid',
+    });
+
+    if (!directPayment) {
+      // 2. Check if they have credits in their subscription
+      const Subscription = require('../models/Subscription');
+      subscription = await Subscription.findOne({ userId: req.user._id });
+
+      if (session.sessionType === 'gd') {
+        if (!subscription || subscription.gdCredits < 1) {
+          return next(new AppError('Insufficient GD credits. Please purchase a plan.', 402));
+        }
+        creditTypeUsed = 'gd';
+      } else if (session.sessionType === 'personal_interview') {
+        if (!subscription || subscription.piCredits < 1) {
+          return next(new AppError('Insufficient PI credits. Please purchase a plan.', 402));
+        }
+        creditTypeUsed = 'pi';
+      } else {
+        return next(new AppError('This session requires payment. Use the payment flow to join.', 400));
+      }
+    }
   }
 
   // Use reservation service for atomic seat checking and booking
@@ -503,6 +556,20 @@ exports.joinSession = asyncHandler(async (req, res, next) => {
     result = await instantBook(session._id, req.user._id);
   } catch (err) {
     return next(new AppError(err.message, err.statusCode || 400));
+  }
+
+  // If credit booking was used, deduct credit and update participant
+  if (creditTypeUsed && subscription) {
+    if (creditTypeUsed === 'gd') {
+      subscription.gdCredits -= 1;
+    } else if (creditTypeUsed === 'pi') {
+      subscription.piCredits -= 1;
+    }
+    await subscription.save();
+
+    result.participant.paymentMethod = 'credit';
+    result.participant.creditTypeUsed = creditTypeUsed;
+    await result.participant.save();
   }
 
   // Update student list in session

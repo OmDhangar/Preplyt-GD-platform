@@ -121,8 +121,8 @@ function SessionsList() {
               >
                 <div className="space-y-3">
                   {s.posterUrl && (
-                    <div className="w-full h-32 rounded-xl overflow-hidden mb-3 border border-hairline-light shrink-0">
-                      <img src={getMediaUrl(s.posterUrl)} alt={s.title} className="w-full h-full object-cover" />
+                    <div className="w-full h-auto rounded-xl overflow-hidden mb-3 border border-hairline-light shrink-0">
+                      <img src={getMediaUrl(s.posterUrl)} alt={s.title} className="w-full h-auto" />
                     </div>
                   )}
                   <div className="flex items-start justify-between gap-2">
@@ -264,8 +264,8 @@ function SessionsList() {
             >
               <div className="space-y-3">
                 {s.posterUrl && (
-                  <div className="w-full h-32 rounded-xl overflow-hidden mb-3 border border-hairline-light shrink-0">
-                    <img src={getMediaUrl(s.posterUrl)} alt={s.title} className="w-full h-full object-cover" />
+                  <div className="w-full h-auto rounded-xl overflow-hidden mb-3 border border-hairline-light shrink-0">
+                    <img src={getMediaUrl(s.posterUrl)} alt={s.title} className="w-full h-auto" />
                   </div>
                 )}
                 <div className="flex items-start justify-between gap-2">

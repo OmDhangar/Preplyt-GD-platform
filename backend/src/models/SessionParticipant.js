@@ -25,6 +25,16 @@ const sessionParticipantSchema = new mongoose.Schema(
       default: null,
     },
     isPaid: { type: Boolean, default: false },
+    paymentMethod: {
+      type: String,
+      enum: ['credit', 'direct_payment'],
+      default: 'direct_payment',
+    },
+    creditTypeUsed: {
+      type: String,
+      enum: ['gd', 'pi'],
+      default: null,
+    },
 
     // Timestamps for lifecycle events
     invitedAt: { type: Date, default: Date.now },

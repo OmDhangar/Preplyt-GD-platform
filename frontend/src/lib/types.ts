@@ -178,3 +178,16 @@ export interface ApiEnvelope<T> {
   };
   details?: { field: string; message: string }[];
 }
+
+export interface Subscription {
+  userId: string;
+  planKey: 'starter' | 'placement_crack' | 'pro' | 'single_gd' | 'free_trial';
+  gdCredits: number;
+  piCredits: number;
+  resumeReviewCredits: number;
+  companyIntelAccess: boolean;
+  priorityBooking: boolean;
+  extendedQaAccess: boolean;
+  purchasedAt?: string;
+  expiresAt?: string;
+}

@@ -184,6 +184,126 @@ exports.verifyPayment = asyncHandler(async (req, res, next) => {
   success(res, { payment, participant }, 'Payment verified and registration confirmed');
 });
 
+// ── POST /api/payments/order/plan ──────────────────────────────────────────────
+exports.createPlanOrder = asyncHandler(async (req, res, next) => {
+  const { planKey } = req.body;
+  const PLANS = require('../config/plans');
+  
+  const planConfig = PLANS[planKey];
+  if (!planConfig) {
+    return next(new AppError('Invalid plan key.', 400));
+  }
+
+  const provider = getProvider();
+  const amount = planConfig.price * 100; // convert to paise
+
+  const receipt = `plan_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  const orderData = await provider.createOrder({
+    amount,
+    currency: 'INR',
+    receipt: receipt,
+    notes: {
+      planKey: String(planKey),
+      userId: String(req.user._id),
+      paymentType: 'plan',
+    },
+  });
+
+  const payment = await Payment.create({
+    userId: req.user._id,
+    provider: process.env.PAYMENT_PROVIDER || 'razorpay',
+    amount,
+    currency: 'INR',
+    status: PAYMENT_STATUS.CREATED,
+    paymentType: 'plan',
+    planKey: planKey,
+    razorpay: { orderId: orderData.orderId },
+  });
+
+  auditService.fromReq(req, {
+    action: AUDIT_ACTIONS.PAYMENT_ORDER,
+    resource: 'Payment',
+    resourceId: payment._id,
+    metadata: { planKey, amount },
+  });
+
+  created(res, {
+    paymentId: payment._id,
+    orderId: orderData.orderId,
+    amount: orderData.amount,
+    currency: orderData.currency,
+    key: orderData.key,
+    planName: planConfig.name,
+  }, 'Plan payment order created');
+});
+
+// ── POST /api/payments/verify/plan ─────────────────────────────────────────────
+exports.verifyPlanPayment = asyncHandler(async (req, res, next) => {
+  const { paymentId, orderId, razorpayPaymentId, razorpaySignature } = req.body;
+
+  const payment = await Payment.findById(paymentId);
+  if (!payment) return next(new AppError('Payment record not found.', 404));
+  
+  if (payment.status === PAYMENT_STATUS.PAID) {
+    const Subscription = require('../models/Subscription');
+    const subscription = await Subscription.findOne({ userId: payment.userId });
+    return success(res, { payment, subscription }, 'Payment already confirmed and plan active');
+  }
+
+  // Verify signature
+  const provider = getProvider();
+  const isValid = provider.verifySignature({
+    orderId: orderId || payment.razorpay?.orderId,
+    paymentId: razorpayPaymentId,
+    signature: razorpaySignature,
+  });
+
+  if (!isValid) {
+    payment.status = PAYMENT_STATUS.FAILED;
+    payment.failureReason = 'Signature verification failed';
+    await payment.save();
+
+    auditService.fromReq(req, {
+      action: AUDIT_ACTIONS.PAYMENT_VERIFIED,
+      resource: 'Payment',
+      resourceId: payment._id,
+      success: false,
+      errorMsg: 'Invalid signature',
+    });
+
+    return next(new AppError('Payment verification failed. Invalid signature.', 400));
+  }
+
+  // Mark payment as paid
+  payment.status = PAYMENT_STATUS.PAID;
+  payment.paidAt = new Date();
+  payment.razorpay.paymentId = razorpayPaymentId;
+  payment.razorpay.signature = razorpaySignature;
+  await payment.save();
+
+  // Provision the subscription and credits
+  const subscriptionService = require('../services/subscription.service');
+  const subscription = await subscriptionService.provisionPlan(payment.userId, payment.planKey, payment._id);
+
+  // Notify student
+  await Notification.create({
+    userId: payment.userId,
+    type: NOTIFICATION_TYPES.PAYMENT_SUCCESS,
+    title: 'Plan Activated',
+    message: `Your payment was confirmed and your plan "${payment.planKey.toUpperCase()}" is now active.`,
+    data: { paymentId: payment._id, planKey: payment.planKey },
+  });
+
+  auditService.fromReq(req, {
+    action: AUDIT_ACTIONS.PAYMENT_VERIFIED,
+    resource: 'Payment',
+    resourceId: payment._id,
+    metadata: { razorpayPaymentId, planKey: payment.planKey },
+  });
+
+  success(res, { payment, subscription }, 'Payment verified and plan activated successfully');
+});
+
 // ── POST /api/payments/webhook ────────────────────────────────────────────────
 // Raw body required — handled in app.js
 exports.handleWebhook = asyncHandler(async (req, res) => {
@@ -230,32 +350,39 @@ exports.handleWebhook = asyncHandler(async (req, res) => {
         payment.paidAt             = new Date();
         payment.razorpay.paymentId = paymentEntity.id;
         payment.providerResponse   = paymentEntity;
-        // Activate participant if not already done
-        await SessionParticipant.findOneAndUpdate(
-          { sessionId: payment.sessionId, studentId: payment.userId },
-          {
-            $set: {
-              isPaid:        true,
-              paymentId:     payment._id,
-              status:        PARTICIPANT_STATUS.REGISTERED,
-              registeredAt:  new Date(),
-              reservedUntil: null,
-            },
-          },
-          { upsert: true }
-        );
-        // Add student to session students list
-        await GdSession.findByIdAndUpdate(payment.sessionId, {
-          $addToSet: { students: payment.userId }
-        });
 
-        // Send confirmation & subscription emails (non-blocking)
-        const user = await User.findById(payment.userId);
-        const session = await GdSession.findById(payment.sessionId)
-          .populate('instructorId', 'name email');
-        if (user && session) {
-          emailService.sendPaymentConfirmation(user, payment, session).catch(() => {});
-          emailService.sendGdSubscription(user, session, session.instructorId).catch(() => {});
+        if (payment.paymentType === 'plan') {
+          // Provision plan credits asynchronously via webhook fallback
+          const subscriptionService = require('../services/subscription.service');
+          await subscriptionService.provisionPlan(payment.userId, payment.planKey, payment._id);
+        } else {
+          // Activate participant if not already done
+          await SessionParticipant.findOneAndUpdate(
+            { sessionId: payment.sessionId, studentId: payment.userId },
+            {
+              $set: {
+                isPaid:        true,
+                paymentId:     payment._id,
+                status:        PARTICIPANT_STATUS.REGISTERED,
+                registeredAt:  new Date(),
+                reservedUntil: null,
+              },
+            },
+            { upsert: true }
+          );
+          // Add student to session students list
+          await GdSession.findByIdAndUpdate(payment.sessionId, {
+            $addToSet: { students: payment.userId }
+          });
+
+          // Send confirmation & subscription emails (non-blocking)
+          const user = await User.findById(payment.userId);
+          const session = await GdSession.findById(payment.sessionId)
+            .populate('instructorId', 'name email');
+          if (user && session) {
+            emailService.sendPaymentConfirmation(user, payment, session).catch(() => {});
+            emailService.sendGdSubscription(user, session, session.instructorId).catch(() => {});
+          }
         }
       }
       break;

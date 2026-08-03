@@ -6,7 +6,8 @@ import { apiGet } from "@/lib/api";
 import type { Session } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { CornerPillBadge } from "@/components/brand/CornerPillBadge";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSubscriptionStore } from "@/lib/subscription-store";
 import {
   Calendar,
   Clock,
@@ -42,6 +43,13 @@ function PublicUpcomingGdsPage() {
   const { accessToken } = useAuthStore();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { subscription, fetchSubscription } = useSubscriptionStore();
+
+  useEffect(() => {
+    if (user && user.role === "student" && !subscription) {
+      fetchSubscription();
+    }
+  }, [user, subscription, fetchSubscription]);
 
   const handleLogout = async () => {
     await logout();
@@ -105,24 +113,35 @@ function PublicUpcomingGdsPage() {
                   <CornerPillBadge tone="teal" className="hidden sm:inline-flex">{user.role}</CornerPillBadge>
                 )}
                 <NotificationBell />
-                <Link
-                  to="/dashboard"
-                  className="h-8 w-8 rounded-full overflow-hidden flex items-center justify-center border border-hairline-dark bg-surface-dark hover:border-accent-teal transition cursor-pointer shrink-0"
-                  title="Dashboard"
-                >
-                  {user.avatar ? (
-                    <img
-                      src={user.avatar}
-                      alt={user.name}
-                      className="h-full w-full object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    <span className="text-xs font-bold text-text-on-dark font-display">
-                      {getInitials(user.name)}
+                <div className="relative shrink-0">
+                  <Link
+                    to="/dashboard"
+                    className={`h-8 w-8 rounded-full overflow-hidden flex items-center justify-center border bg-surface-dark hover:border-accent-teal transition cursor-pointer shrink-0 ${
+                      subscription && subscription.planKey !== "free_trial"
+                        ? "ring-2 ring-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)] border-amber-400"
+                        : "border-hairline-dark"
+                    }`}
+                    title="Dashboard"
+                  >
+                    {user.avatar ? (
+                      <img
+                        src={user.avatar}
+                        alt={user.name}
+                        className="h-full w-full object-cover"
+                        referrerPolicy="no-referrer"
+                      />
+                    ) : (
+                      <span className="text-xs font-bold text-text-on-dark font-display">
+                        {getInitials(user.name)}
+                      </span>
+                    )}
+                  </Link>
+                  {subscription && subscription.planKey !== "free_trial" && (
+                    <span className="absolute -bottom-1 -right-1 h-3.5 w-3.5 bg-amber-500 rounded-full border border-bg-dark flex items-center justify-center text-[8px] text-white font-extrabold shadow-glow-teal pointer-events-none" title={`${subscription.planKey.toUpperCase()} Member`}>
+                      ★
                     </span>
                   )}
-                </Link>
+                </div>
                 <button
                   onClick={handleLogout}
                   className="p-2 rounded-lg text-text-muted-dark hover:text-text-on-dark hover:bg-surface-dark transition cursor-pointer"
@@ -225,8 +244,8 @@ function PublicUpcomingGdsPage() {
                   </div>
 
                   {s.posterUrl && (
-                    <div className="w-full h-40 rounded-xl overflow-hidden mb-4 border border-white/10 shrink-0">
-                      <img src={getMediaUrl(s.posterUrl)} alt={s.title} className="w-full h-full object-cover animate-fade-in" />
+                    <div className="w-full h-auto rounded-xl overflow-hidden mb-4 border border-white/10 shrink-0">
+                      <img src={getMediaUrl(s.posterUrl)} alt={s.title} className="w-full h-auto animate-fade-in" />
                     </div>
                   )}
 

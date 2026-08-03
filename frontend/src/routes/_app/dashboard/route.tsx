@@ -10,6 +10,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import type { Subscription } from "@/lib/types";
 import {
   Users,
   ClipboardList,
@@ -18,6 +19,7 @@ import {
   Award,
   CreditCard,
   Calendar,
+  Sparkles,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -319,17 +321,111 @@ interface StudentStats {
 }
 
 function StudentDashboard() {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading: statsLoading } = useQuery({
     queryKey: ["dashboard", "student"],
     queryFn: async () => (await apiGet<StudentStats>("/dashboard/student")).data,
   });
-  if (isLoading) {
+
+  const { data: subData, isLoading: subLoading } = useQuery({
+    queryKey: ["subscription", "me"],
+    queryFn: async () => {
+      try {
+        const resp = await apiGet<{ subscription: Subscription }>("/subscriptions/me");
+        return resp.data.subscription;
+      } catch {
+        return null;
+      }
+    }
+  });
+
+  if (statsLoading || subLoading) {
     return <LoadingPage title="Loading dashboard" subtitle="Fetching assigned sessions and results" />;
   }
+
   const s = data || {};
+  const sub = subData || {
+    planKey: "free_trial",
+    gdCredits: 0,
+    piCredits: 0,
+    resumeReviewCredits: 0,
+    companyIntelAccess: false,
+    priorityBooking: false,
+    extendedQaAccess: false,
+  };
+
+  const planNames: Record<string, string> = {
+    free_trial: "Free Trial (No Active Plan)",
+    starter: "Starter Package",
+    placement_crack: "Placement Crack",
+    pro: "Pro Ultimate Pack",
+    single_gd: "Single GD Session Pack",
+  };
+
   return (
     <div>
       <PageHeader title="Your dashboard" subtitle="your group discussions" />
+
+      {/* ─── Subscription & Credits Ledger ─── */}
+      <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 mb-8 border border-white/10 shadow-glow-teal flex flex-col md:flex-row justify-between items-stretch gap-6 relative overflow-hidden text-left">
+        <div className="absolute -top-24 -right-24 w-48 h-48 bg-accent-teal/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
+        
+        <div className="flex-1 flex flex-col justify-between space-y-4">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-teal/20 border border-accent-teal/30 text-xs font-semibold text-accent-teal-glow">
+              <Sparkles className="h-3.5 w-3.5 text-accent-teal-bright" />
+              Active Plan: {planNames[sub.planKey] || sub.planKey}
+            </span>
+            <h2 className="font-display text-2xl font-bold tracking-tight">Your Prep Credits</h2>
+            <p className="text-xs text-slate-300 max-w-md leading-relaxed">
+              Use these credits to register for mock GDs and 1-on-1 Personal Interviews with top hiring managers and IIM/IIT mentors.
+            </p>
+          </div>
+
+          <div className="flex gap-4 sm:gap-6 flex-wrap">
+            <div className="bg-white/5 border border-white/10 rounded-2xl px-4 py-3 min-w-[120px] text-center backdrop-blur-sm shadow-inner">
+              <span className="block text-2xl font-extrabold text-white">{sub.gdCredits}</span>
+              <span className="text-[10px] uppercase font-semibold text-slate-400">GD Mock Credits</span>
+            </div>
+            <div className="bg-white/5 border border-white/10 rounded-2xl px-4 py-3 min-w-[120px] text-center backdrop-blur-sm shadow-inner">
+              <span className="block text-2xl font-extrabold text-white">{sub.piCredits}</span>
+              <span className="text-[10px] uppercase font-semibold text-slate-400">PI Mock Credits</span>
+            </div>
+            <div className="bg-white/5 border border-white/10 rounded-2xl px-4 py-3 min-w-[120px] text-center backdrop-blur-sm shadow-inner">
+              <span className="block text-2xl font-extrabold text-white">{sub.resumeReviewCredits}</span>
+              <span className="text-[10px] uppercase font-semibold text-slate-400">Resume Reviews</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t md:border-t-0 md:border-l border-white/10 pt-6 md:pt-0 md:pl-6 flex flex-col justify-between items-start md:w-80 shrink-0 gap-4">
+          <div className="w-full space-y-2.5">
+            <span className="text-[10px] font-extrabold text-white/40 uppercase tracking-wider block">
+              Plan Features Included
+            </span>
+            <ul className="space-y-2 text-xs">
+              <li className="flex items-center gap-2">
+                <span className={sub.companyIntelAccess ? "text-accent-teal-bright" : "text-white/20"}>●</span>
+                <span className={sub.companyIntelAccess ? "text-slate-100" : "text-white/40 line-through"}>Company Intel Sessions</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <span className={sub.priorityBooking ? "text-accent-teal-bright" : "text-white/20"}>●</span>
+                <span className={sub.priorityBooking ? "text-slate-100" : "text-white/40 line-through"}>Priority Slot Booking</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <span className={sub.extendedQaAccess ? "text-accent-teal-bright" : "text-white/20"}>●</span>
+                <span className={sub.extendedQaAccess ? "text-slate-100" : "text-white/40 line-through"}>Extended Mentor Q&A</span>
+              </li>
+            </ul>
+          </div>
+          <Link to="/pricing" className="w-full">
+            <Button className="w-full bg-accent-teal hover:bg-accent-teal-bright text-white font-semibold text-xs py-5 rounded-xl transition-all duration-300 shadow-glow-teal cursor-pointer">
+              Buy / Upgrade Plan
+            </Button>
+          </Link>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
         <StatCard
           icon={<IconCircle><Users className="h-5 w-5" /></IconCircle>}
