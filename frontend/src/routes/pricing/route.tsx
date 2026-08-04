@@ -80,7 +80,7 @@ function PricingPage() {
 
     try {
       toast.loading(`Initiating order for ${planName} plan...`, { id: "checkout" });
-      
+
       const order = await apiPost<{
         paymentId: string;
         orderId: string;
@@ -128,9 +128,31 @@ function PricingPage() {
     }
   };
 
-  const plans = [
+  interface HighlightedFeature {
+    text: string;
+    highlight: boolean;
+    highlightTitle: string;
+    highlightDesc: string;
+    highlightColor: "amber" | "teal";
+  }
+
+  type FeatureType = string | HighlightedFeature;
+
+  interface Plan {
+    name: string;
+    badge: string;
+    ribbon?: string;
+    price: string;
+    period: string;
+    description: string;
+    cta: string;
+    features: FeatureType[];
+    popular: boolean;
+  }
+
+  const plans: Plan[] = [
     {
-      name: "Starter",
+      name: "Kickstart",
       badge: "FOR BEGINNERS",
       price: "249",
       period: "One time • No subscription",
@@ -146,7 +168,7 @@ function PricingPage() {
       popular: false,
     },
     {
-      name: "Placement Crack",
+      name: "Accelerator",
       badge: "FOR SERIOUS ASPIRANTS",
       ribbon: "★ MOST POPULAR",
       price: "749",
@@ -154,30 +176,48 @@ function PricingPage() {
       description: "The complete preparation kit built for placement season, GDs, PI, and company-specific intel.",
       cta: "Get Placed →",
       features: [
-        "8 Live Mock GD Sessions",
-        "1 Personal Interview Mock (1-on-1)",
+        "2 Live Mock GD Sessions",
+        {
+          text: "1 Live Personal Mock Interview (1:1)",
+          highlight: true,
+          highlightTitle: "1 Live Personal Mock Interview (1:1)",
+          highlightDesc: "1:1 mock interview with resume review & detailed written feedback",
+          highlightColor: "teal",
+        },
         "Resume reviewed during PI session",
         "Written feedback report after every session",
-        "Company Intel Session — talk to a placed student before your specific campus drive",
+        {
+          text: "Company Intel Session — talk to a placed student before your specific campus drive",
+          highlight: true,
+          highlightTitle: "Company Intel Session",
+          highlightDesc: "Talk to a placed student before your specific campus drive",
+          highlightColor: "amber",
+        },
         "Priority session slot booking",
       ],
       popular: true,
     },
     {
-      name: "Pro",
-      badge: "FOR TOP PERFORMERS",
+      name: "Elite 50",
+      badge: "Open for Just 50 Students",
       price: "1,149",
       period: "One time • Most comprehensive",
       description: "Maximum reps, maximum feedback, and complete confidence before placements begin.",
       cta: "Go Pro",
       features: [
-        "12 Live Mock GD Sessions",
-        "2 Personal Interview Mocks (1-on-1)",
-        "Resume reviewed and optimized",
-        "Progress tracking across all sessions",
+        "3 Live Mock GD Sessions",
+        "2 Live Personal Mock Interview (1:1)",
+        "Resume reviewed and optimized during PI",
         "Company Intel Session — talk to a placed student before your specific campus drive",
         "Priority session slot booking",
         "Extended mentor Q&A after PI",
+        {
+          text: "Personalized Plan — Get a personalized preparation roadmap tailored to your target company’s Job Description.",
+          highlight: true,
+          highlightTitle: "Personalized Plan",
+          highlightDesc: "Get a personalized preparation roadmap tailored to your target company’s Job Description.",
+          highlightColor: "amber",
+        },
       ],
       popular: false,
     },
@@ -198,7 +238,7 @@ function PricingPage() {
     },
     {
       question: "Can I upgrade my plan later?",
-      answer: "Yes. If you start with the Starter plan and want to upgrade, the amount you paid is redeemable against the higher plan. Just reach out to us directly.",
+      answer: "Yes. If you start with the Kickstart plan and want to upgrade, the amount you paid is redeemable against the higher plan. Just reach out to us directly.",
     },
   ];
 
@@ -242,11 +282,10 @@ function PricingPage() {
                 <div className="relative shrink-0">
                   <Link
                     to="/dashboard"
-                    className={`h-8 w-8 rounded-full overflow-hidden flex items-center justify-center border bg-surface-dark hover:border-accent-teal transition cursor-pointer shrink-0 ${
-                      subscription && subscription.planKey !== "free_trial"
-                        ? "ring-2 ring-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)] border-amber-400"
-                        : "border-hairline-dark"
-                    }`}
+                    className={`h-8 w-8 rounded-full overflow-hidden flex items-center justify-center border bg-surface-dark hover:border-accent-teal transition cursor-pointer shrink-0 ${subscription && subscription.planKey !== "free_trial"
+                      ? "ring-2 ring-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)] border-amber-400"
+                      : "border-hairline-dark"
+                      }`}
                     title="Dashboard"
                   >
                     {user.avatar ? (
@@ -411,35 +450,58 @@ function PricingPage() {
                 {/* Features Divider */}
                 <div className="border-t border-white/5 pt-4 text-left space-y-4">
                   <span className="text-[10px] font-extrabold tracking-wider text-white/40 uppercase">
-                    {plan.name === "Starter" ? "What's Included" : plan.name === "Placement Crack" ? "Everything in Starter, Plus" : "Everything in Placement Crack, Plus"}
+                    {plan.name === "Kickstart" ? "What's Included" : plan.name === "Accelerator" ? "Everything in Kickstart, Plus" : "Everything in Accelerator, Plus"}
                   </span>
 
                   {/* Features List */}
                   <ul className="space-y-3.5">
                     {plan.features.map((feature, idx) => {
-                      const isCompanyIntel = feature.includes("Company Intel Session");
+                      const isHighlighted = typeof feature === "object" && feature.highlight;
 
-                      if (isCompanyIntel) {
+                      if (isHighlighted) {
+                        const f = feature as HighlightedFeature;
+                        const colorClasses = f.highlightColor === "teal"
+                          ? {
+                              bg: "bg-accent-teal/10 border-accent-teal/25 text-accent-teal-glow",
+                              glow: "bg-accent-teal/10",
+                              textTitle: "text-accent-teal-bright",
+                              textDesc: "text-accent-teal-glow/80",
+                              icon: "text-accent-teal-bright",
+                            }
+                          : {
+                              bg: "bg-amber-500/10 border-amber-500/25 text-amber-300",
+                              glow: "bg-amber-500/10",
+                              textTitle: "text-amber-200",
+                              textDesc: "text-amber-300/80",
+                              icon: "text-amber-400",
+                            };
+
+                        const IconComponent = f.highlightColor === "teal" ? Sparkles : Star;
+
                         return (
-                          <li key={idx} className="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-4 mt-2 text-amber-300 text-xs leading-relaxed relative overflow-hidden shadow-inner">
-                            <div className="absolute top-0 right-0 h-12 w-12 bg-amber-500/10 rounded-full blur-md" />
+                          <li key={idx} className={`border rounded-2xl p-4 mt-2 text-xs leading-relaxed relative overflow-hidden shadow-inner ${colorClasses.bg}`}>
+                            <div className={`absolute top-0 right-0 h-12 w-12 rounded-full blur-md ${colorClasses.glow}`} />
                             <div className="flex gap-2.5">
-                              <Star className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+                              <IconComponent className={`h-4 w-4 shrink-0 mt-0.5 ${colorClasses.icon}`} />
                               <div>
-                                <strong className="font-bold text-amber-200">Company Intel Session</strong>
-                                <span className="block mt-1 text-[11px] text-amber-300/80">
-                                  Talk to a placed student before your specific campus drive.
-                                </span>
+                                <strong className={`font-bold ${colorClasses.textTitle}`}>{f.highlightTitle}</strong>
+                                {f.highlightDesc && (
+                                  <span className={`block mt-1 text-[11px] ${colorClasses.textDesc}`}>
+                                    {f.highlightDesc}
+                                  </span>
+                                )}
                               </div>
                             </div>
                           </li>
                         );
                       }
 
+                      const text = typeof feature === "string" ? feature : feature.text;
+
                       return (
                         <li key={idx} className="flex items-start gap-2.5 text-xs text-text-muted-dark">
                           <CheckCircle2 className="h-4 w-4 text-accent-teal-bright shrink-0 mt-0.5" />
-                          <span className="leading-normal">{feature}</span>
+                          <span className="leading-normal">{text}</span>
                         </li>
                       );
                     })}
