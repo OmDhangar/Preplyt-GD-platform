@@ -59,10 +59,20 @@ function PricingPage() {
 
   const mapNameToKey = (name: string): string => {
     switch (name.toLowerCase()) {
-      case "starter": return "starter";
-      case "placement crack": return "placement_crack";
-      case "pro": return "pro";
-      default: return "single_gd";
+      case "kickstart":
+      case "starter":
+        return "starter";
+      case "accelerator":
+      case "placement crack":
+        return "placement_crack";
+      case "elite 50":
+      case "pro":
+        return "pro";
+      case "single gd session":
+      case "single_gd":
+        return "single_gd";
+      default:
+        return "single_gd";
     }
   };
 
@@ -226,7 +236,7 @@ function PricingPage() {
   const faqs = [
     {
       question: "What is the Company Intel Session?",
-      answer: "A live conversation with a student recently placed at the specific company coming to your campus. They share what the GD topic was, how the PI felt, and what made the difference. Exclusive to Placement Crack and Pro plans.",
+      answer: "A live conversation with a student recently placed at the specific company coming to your campus. They share what the GD topic was, how the PI felt, and what made the difference. Exclusive to Accelerator and Elite 50 plans.",
     },
     {
       question: "Who are the mentors?",

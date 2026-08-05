@@ -42,7 +42,7 @@ const wrap = (title, body) => `
   <h2 style="color:#1a56db">${title}</h2>
   ${body}
   <hr style="margin-top:32px;border:none;border-top:1px solid #eee"/>
-  <p style="font-size:12px;color:#999">GD Evaluation Platform — This is an automated message.</p>
+  <p style="font-size:12px;color:#999">Preplyt — This is an automated message.</p>
 </body>
 </html>`;
 
@@ -85,8 +85,8 @@ const sendSignupWelcome = (user) => {
 
   return sendEmail({
     to:      user.email,
-    subject: '🎉 Welcome to GD Eval Platform!',
-    html:    wrap('Welcome to GD Eval Platform!', `
+    subject: '🎉 Welcome to Preplyt!',
+    html:    wrap('Welcome to Preplyt!', `
       <p>Hi <strong>${user.name}</strong>,</p>
       <p>Thank you for signing up! We're excited to have you on board.</p>
       ${roleMessage}

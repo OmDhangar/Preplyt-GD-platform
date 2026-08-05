@@ -114,7 +114,7 @@ async function runSubscriptionTests() {
     });
     assertStatus(res, 201, 'create plan order');
     assert(res.data.data.orderId, 'orderId must exist');
-    assertEqual(res.data.data.planName, 'Placement Crack');
+    assertEqual(res.data.data.planName, 'Accelerator');
     
     planPaymentId = res.data.data.paymentId;
     planOrderId = res.data.data.orderId;
@@ -141,7 +141,7 @@ async function runSubscriptionTests() {
     assertStatus(res, 200, 'verify plan payment');
     assert(res.data.data.subscription, 'subscription must be returned');
     assertEqual(res.data.data.subscription.planKey, 'placement_crack');
-    assertEqual(res.data.data.subscription.gdCredits, 8, 'provisioned 8 GD credits');
+    assertEqual(res.data.data.subscription.gdCredits, 2, 'provisioned 2 GD credits');
     assertEqual(res.data.data.subscription.piCredits, 1, 'provisioned 1 PI credit');
     assertEqual(res.data.data.subscription.companyIntelAccess, true, 'has companyIntelAccess');
   });
@@ -159,7 +159,7 @@ async function runSubscriptionTests() {
     // Confirm credit deducted
     const subRes = await api('GET', '/api/subscriptions/me', { token: student.token });
     assertStatus(subRes, 200, 'get subscription after join');
-    assertEqual(subRes.data.data.subscription.gdCredits, 7, 'GD credits balance should be 7');
+    assertEqual(subRes.data.data.subscription.gdCredits, 1, 'GD credits balance should be 1');
   });
 
   // ── Webhook Async Provisioning ───────────────────────────────────────────────
@@ -169,7 +169,7 @@ async function runSubscriptionTests() {
     // 1. Create a new plan payment order first
     const orderRes = await api('POST', '/api/payments/order/plan', {
       token: student.token,
-      body: { planKey: 'pro' } // Pro plan grants 12 GD credits and 2 PI credits
+      body: { planKey: 'pro' } // Pro plan (Elite 50) grants 3 GD credits and 2 PI credits
     });
     assertStatus(orderRes, 201, 'create webhook plan order');
     const orderId = orderRes.data.data.orderId;
@@ -215,11 +215,11 @@ async function runSubscriptionTests() {
     assertStatus(webhookRes, 200, 'dispatch webhook');
     assertEqual(webhookRes.data.received, true, 'webhook received response');
 
-    // 5. Verify that Pro plan credits have accumulated (7 + 12 = 19 GD credits, 1 + 2 = 3 PI credits)
+    // 5. Verify that Pro plan credits have accumulated (1 + 3 = 4 GD credits, 1 + 2 = 3 PI credits)
     const subRes = await api('GET', '/api/subscriptions/me', { token: student.token });
     assertStatus(subRes, 200, 'get subscription after webhook');
     assertEqual(subRes.data.data.subscription.planKey, 'pro', 'planKey is updated to pro');
-    assertEqual(subRes.data.data.subscription.gdCredits, 19, 'GD credits accumulated to 19');
+    assertEqual(subRes.data.data.subscription.gdCredits, 4, 'GD credits accumulated to 4');
     assertEqual(subRes.data.data.subscription.piCredits, 3, 'PI credits accumulated to 3');
   });
 
@@ -231,10 +231,10 @@ async function runSubscriptionTests() {
     const deleteRes = await api('DELETE', `/api/sessions/${gdSessionId}`, { token: instructor.token });
     assertStatus(deleteRes, 200, 'cancel/delete session');
 
-    // Verify student's GD credits refunded (19 + 1 = 20)
+    // Verify student's GD credits refunded (4 + 1 = 5)
     const subRes = await api('GET', '/api/subscriptions/me', { token: student.token });
     assertStatus(subRes, 200, 'get subscription after cancellation');
-    assertEqual(subRes.data.data.subscription.gdCredits, 20, 'GD credits balance should be refunded to 20');
+    assertEqual(subRes.data.data.subscription.gdCredits, 5, 'GD credits balance should be refunded to 5');
   });
 
   printSummary();

@@ -1,6 +1,6 @@
 const PLANS = {
   starter: {
-    name: 'Starter',
+    name: 'Kickstart',
     price: 249, // INR
     gdCredits: 3,
     piCredits: 0,
@@ -10,9 +10,9 @@ const PLANS = {
     extendedQaAccess: false,
   },
   placement_crack: {
-    name: 'Placement Crack',
+    name: 'Accelerator',
     price: 749,
-    gdCredits: 8,
+    gdCredits: 2,
     piCredits: 1,
     resumeReviewCredits: 1,
     companyIntelAccess: true,
@@ -20,9 +20,9 @@ const PLANS = {
     extendedQaAccess: false,
   },
   pro: {
-    name: 'Pro',
+    name: 'Elite 50',
     price: 1149,
-    gdCredits: 12,
+    gdCredits: 3,
     piCredits: 2,
     resumeReviewCredits: 2,
     companyIntelAccess: true,

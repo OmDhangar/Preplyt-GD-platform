@@ -355,10 +355,10 @@ function StudentDashboard() {
 
   const planNames: Record<string, string> = {
     free_trial: "Free Trial (No Active Plan)",
-    starter: "Starter Package",
-    placement_crack: "Placement Crack",
-    pro: "Pro Ultimate Pack",
-    single_gd: "Single GD Session Pack",
+    starter: "Kickstart",
+    placement_crack: "Accelerator",
+    pro: "Elite 50",
+    single_gd: "Single GD Session",
   };
 
   return (

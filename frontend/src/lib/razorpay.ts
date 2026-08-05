@@ -56,7 +56,7 @@ export async function openRazorpay({
     order_id: order.orderId,
     amount: order.amount,
     currency: order.currency,
-    name: "GD Evaluation",
+    name: "Preplyt",
     description,
     prefill: { name: user.name, email: user.email },
     theme: { color: "#1C9A8F" },

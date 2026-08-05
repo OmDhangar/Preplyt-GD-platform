@@ -184,23 +184,32 @@ const instantBook = async (sessionId, studentId) => {
   // Cleanup expired reservations first
   await cleanupExpiredReservations(sessionId);
 
-  // Check if already registered
+  // Check if already registered or reserved
   const existing = await SessionParticipant.findOne({
     sessionId,
     studentId,
-    status: { $in: [
-      PARTICIPANT_STATUS.REGISTERED,
-      PARTICIPANT_STATUS.ATTENDED,
-    ] },
   });
 
   if (existing) {
-    const err = new Error('You are already registered for this session.');
-    err.statusCode = 409;
-    throw err;
+    if ([PARTICIPANT_STATUS.REGISTERED, PARTICIPANT_STATUS.ATTENDED].includes(existing.status)) {
+      const err = new Error('You are already registered for this session.');
+      err.statusCode = 409;
+      throw err;
+    }
+
+    if (existing.status === PARTICIPANT_STATUS.RESERVED) {
+      // Already reserved, meaning the seat is already claimed in participantCount.
+      // Transition from reserved to registered directly.
+      existing.status = PARTICIPANT_STATUS.REGISTERED;
+      existing.isPaid = true;
+      existing.registeredAt = new Date();
+      existing.reservedUntil = null;
+      await existing.save();
+      return { participant: existing };
+    }
   }
 
-  // Atomically claim a slot
+  // Atomically claim a slot (no active reservation exists)
   const session = await GdSession.findOneAndUpdate(
     {
       _id:   sessionId,
@@ -224,6 +233,7 @@ const instantBook = async (sessionId, studentId) => {
         isPaid:       true,
         status:       PARTICIPANT_STATUS.REGISTERED,
         registeredAt: new Date(),
+        reservedUntil: null,
       },
     },
     { upsert: true, new: true }

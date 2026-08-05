@@ -1,4 +1,4 @@
-# GD Evaluation Platform — Backend
+# Preplyt — Backend
 
 Production-quality Node.js/Express backend for a real-time Group Discussion
 evaluation platform with role-based dashboards, dynamic rubric templates,
@@ -95,7 +95,7 @@ SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=you@gmail.com
 SMTP_PASS=your-app-password
-EMAIL_FROM_NAME=GD Eval Platform
+EMAIL_FROM_NAME=Preplyt
 EMAIL_FROM_ADDRESS=noreply@yourapp.com
 
 # Razorpay (get from https://dashboard.razorpay.com)

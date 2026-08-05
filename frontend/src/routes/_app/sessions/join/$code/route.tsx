@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { openRazorpay, type RzpOrder } from "@/lib/razorpay";
+import { useSubscriptionStore } from "@/lib/subscription-store";
+import { Sparkles, CreditCard } from "lucide-react";
 
 export const Route = createFileRoute("/_app/sessions/join/$code")({
   ssr: false,
@@ -20,6 +22,8 @@ function JoinSession() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(false);
   const [paid, setPaid] = useState(false);
+  const { subscription, fetchSubscription } = useSubscriptionStore();
+  const [showPaymentDialog, setShowPaymentDialog] = useState(false);
 
   useEffect(() => {
     apiGet<{ session: Session }>(`/sessions/join/${code}`)
@@ -35,12 +39,19 @@ function JoinSession() {
       );
   }, [code, navigate]);
 
+  useEffect(() => {
+    if (user && user.role === "student" && !subscription) {
+      fetchSubscription();
+    }
+  }, [user, subscription, fetchSubscription]);
+
   const enroll = async () => {
     if (!session || !user) return;
     setLoading(true);
     try {
       await apiPost(`/sessions/${session._id}/join`);
       toast.success("You're in!");
+      await fetchSubscription(); // Refresh credits in store
       navigate({ to: "/sessions/$id", params: { id: session._id } });
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : "Failed");
@@ -87,6 +98,20 @@ function JoinSession() {
 
   if (!session) return <div className="text-text-muted-light">Loading…</div>;
 
+  const credits = session.sessionType === "personal_interview"
+    ? (subscription?.piCredits || 0)
+    : (subscription?.gdCredits || 0);
+
+  const handleCreditJoin = async () => {
+    setShowPaymentDialog(false);
+    await enroll();
+  };
+
+  const handleDirectPay = async () => {
+    setShowPaymentDialog(false);
+    await pay();
+  };
+
   return (
     <div className="max-w-xl">
       <PageHeader title={session.title} subtitle="join this session" />
@@ -104,18 +129,99 @@ function JoinSession() {
                 {session.currency} {session.price}
               </div>
             </div>
-            <Button onClick={pay} disabled={loading}
-              className="w-full bg-accent-teal hover:bg-accent-teal-bright">
-              {loading ? "Processing…" : "Pay & join"}
+            <Button onClick={() => setShowPaymentDialog(true)} disabled={loading}
+              className="w-full bg-accent-teal hover:bg-accent-teal-bright cursor-pointer">
+              {loading ? "Processing…" : "Join session"}
             </Button>
           </>
         ) : (
           <Button onClick={enroll} disabled={loading}
-            className="w-full bg-accent-teal hover:bg-accent-teal-bright">
+            className="w-full bg-accent-teal hover:bg-accent-teal-bright cursor-pointer">
             {loading ? "Joining…" : "Join session"}
           </Button>
         )}
       </div>
+
+      {showPaymentDialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm select-none">
+          <div className="relative w-full max-w-md bg-[#131c30] border border-white/10 rounded-3xl p-6 sm:p-8 text-left space-y-6 shadow-2xl animate-in fade-in zoom-in duration-200">
+            {/* Header */}
+            <div>
+              <h3 className="text-xl font-bold text-white font-display">Select Payment Method</h3>
+              <p className="text-xs text-text-muted-dark mt-1">
+                Choose how you want to pay for registering in this session.
+              </p>
+            </div>
+
+            {/* Options */}
+            <div className="space-y-4">
+              {/* Option A: Credits */}
+              <button
+                disabled={credits < 1 || loading}
+                onClick={handleCreditJoin}
+                className={`w-full flex items-start gap-4 p-4 rounded-2xl border text-left transition-all duration-300 ${
+                  credits >= 1
+                    ? "bg-[#1e293b]/50 border-accent-teal/30 hover:border-accent-teal hover:bg-accent-teal/5 cursor-pointer"
+                    : "bg-[#1e293b]/20 border-white/5 opacity-50 cursor-not-allowed"
+                }`}
+              >
+                <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  credits >= 1 ? "bg-accent-teal/10 text-accent-teal-bright" : "bg-white/5 text-text-muted-dark"
+                }`}>
+                  <Sparkles className="h-5 w-5" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-sm text-white">Use Plan Credits</span>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      credits >= 1 ? "bg-accent-teal/20 text-accent-teal-glow" : "bg-white/5 text-text-muted-dark"
+                    }`}>
+                      {credits} {credits === 1 ? "credit" : "credits"} available
+                    </span>
+                  </div>
+                  <p className="text-xs text-text-muted-dark mt-1">
+                    Deduct 1 {session.sessionType === "personal_interview" ? "PI" : "GD"} credit from your subscription.
+                  </p>
+                </div>
+              </button>
+
+              {/* Option B: Direct Pay */}
+              <button
+                disabled={loading}
+                onClick={handleDirectPay}
+                className="w-full flex items-start gap-4 p-4 rounded-2xl border bg-[#1e293b]/50 border-white/10 hover:border-accent-teal hover:bg-accent-teal/5 text-left transition-all duration-300 cursor-pointer"
+              >
+                <div className="h-10 w-10 rounded-xl bg-accent-teal/10 text-accent-teal-bright flex items-center justify-center shrink-0">
+                  <CreditCard className="h-5 w-5" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-sm text-white">Direct Payment</span>
+                    <span className="text-sm font-extrabold text-accent-teal">
+                      {session.currency} {session.price}
+                    </span>
+                  </div>
+                  <p className="text-xs text-text-muted-dark mt-1">
+                    Pay directly via secure Razorpay checkout.
+                  </p>
+                </div>
+              </button>
+            </div>
+
+            {/* Actions */}
+            <div className="flex justify-end gap-3 pt-2">
+              <Button
+                variant="outline"
+                onClick={() => setShowPaymentDialog(false)}
+                disabled={loading}
+                className="border-white/10 text-white hover:bg-white/5 py-5 rounded-xl cursor-pointer"
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

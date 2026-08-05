@@ -22,7 +22,7 @@ async function startServer() {
 
   server.listen(PORT, () => {
     logger.info(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
-    logger.info(` GD Eval Platform  •  ${process.env.NODE_ENV}`);
+    logger.info(` Preplyt  •  ${process.env.NODE_ENV}`);
     logger.info(` HTTP  → http://localhost:${PORT}`);
     logger.info(` WS    → ws://localhost:${PORT}`);
     logger.info(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
