@@ -164,7 +164,7 @@ function PricingPage() {
     {
       name: "Kickstart",
       badge: "FOR BEGINNERS",
-      price: "549",
+      price: "249",
       period: "One time • No subscription",
       description: "Begin your placement prep with structured GD practice and real mentor feedback.",
       cta: "Get Started",
@@ -181,7 +181,7 @@ function PricingPage() {
       name: "Accelerator",
       badge: "FOR SERIOUS ASPIRANTS",
       ribbon: "★ MOST POPULAR",
-      price: "749",
+      price: "549",
       period: "One time • Best value",
       description: "The complete preparation kit built for placement season, GDs, PI, and company-specific intel.",
       cta: "Get Placed →",

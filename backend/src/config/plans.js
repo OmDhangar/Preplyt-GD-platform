@@ -1,7 +1,7 @@
 const PLANS = {
   starter: {
     name: 'Kickstart',
-    price: 549, // INR
+    price: 249, // INR
     gdCredits: 3,
     piCredits: 0,
     resumeReviewCredits: 0,
@@ -11,7 +11,7 @@ const PLANS = {
   },
   placement_crack: {
     name: 'Accelerator',
-    price: 749,
+    price: 549,
     gdCredits: 2,
     piCredits: 1,
     resumeReviewCredits: 1,
