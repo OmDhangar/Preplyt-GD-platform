@@ -185,7 +185,7 @@ async function runSubscriptionTests() {
           entity: {
             id: 'pay_webhook_' + crypto.randomBytes(8).toString('hex'),
             entity: 'payment',
-            amount: 114900,
+            amount: 94900,
             currency: 'INR',
             status: 'captured',
             order_id: orderId,

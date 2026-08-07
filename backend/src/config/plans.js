@@ -1,7 +1,7 @@
 const PLANS = {
   starter: {
     name: 'Kickstart',
-    price: 249, // INR
+    price: 549, // INR
     gdCredits: 3,
     piCredits: 0,
     resumeReviewCredits: 0,
@@ -21,7 +21,7 @@ const PLANS = {
   },
   pro: {
     name: 'Elite 50',
-    price: 1149,
+    price: 949,
     gdCredits: 3,
     piCredits: 2,
     resumeReviewCredits: 2,

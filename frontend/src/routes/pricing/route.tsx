@@ -164,7 +164,7 @@ function PricingPage() {
     {
       name: "Kickstart",
       badge: "FOR BEGINNERS",
-      price: "249",
+      price: "549",
       period: "One time • No subscription",
       description: "Begin your placement prep with structured GD practice and real mentor feedback.",
       cta: "Get Started",
@@ -210,7 +210,7 @@ function PricingPage() {
     {
       name: "Elite 50",
       badge: "Open for Just 50 Students",
-      price: "1,149",
+      price: "949",
       period: "One time • Most comprehensive",
       description: "Maximum reps, maximum feedback, and complete confidence before placements begin.",
       cta: "Go Pro",
