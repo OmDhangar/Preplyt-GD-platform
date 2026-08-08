@@ -124,6 +124,17 @@ exports.verifyPayment = asyncHandler(async (req, res, next) => {
     return next(new AppError('Payment verification failed. Invalid signature.', 400));
   }
 
+  // Capture payment if authorized
+  try {
+    const razorpayPayment = await provider.fetchPayment(razorpayPaymentId);
+    if (razorpayPayment.status === 'authorized') {
+      await provider.capturePayment(razorpayPaymentId, payment.amount, payment.currency);
+      logger.info(`[Payment] Programmatically captured payment ${razorpayPaymentId} in verification`);
+    }
+  } catch (err) {
+    logger.error(`[Payment] Error checking/capturing payment ${razorpayPaymentId}: ${err.message}`);
+  }
+
   // Mark payment as paid
   payment.status              = PAYMENT_STATUS.PAID;
   payment.paidAt              = new Date();
@@ -274,6 +285,17 @@ exports.verifyPlanPayment = asyncHandler(async (req, res, next) => {
     return next(new AppError('Payment verification failed. Invalid signature.', 400));
   }
 
+  // Capture payment if authorized
+  try {
+    const razorpayPayment = await provider.fetchPayment(razorpayPaymentId);
+    if (razorpayPayment.status === 'authorized') {
+      await provider.capturePayment(razorpayPaymentId, payment.amount, payment.currency);
+      logger.info(`[Payment] Programmatically captured plan payment ${razorpayPaymentId} in verification`);
+    }
+  } catch (err) {
+    logger.error(`[Payment] Error checking/capturing plan payment ${razorpayPaymentId}: ${err.message}`);
+  }
+
   // Mark payment as paid
   payment.status = PAYMENT_STATUS.PAID;
   payment.paidAt = new Date();
@@ -344,6 +366,16 @@ exports.handleWebhook = asyncHandler(async (req, res) => {
   }
 
   switch (eventType) {
+    case 'payment.authorized':
+      try {
+        const provider = getProvider();
+        await provider.capturePayment(paymentEntity.id, paymentEntity.amount, paymentEntity.currency || 'INR');
+        logger.info(`[Webhook] Captured payment ${paymentEntity.id} after authorization event`);
+      } catch (err) {
+        logger.warn(`[Webhook] Error capturing payment ${paymentEntity.id}: ${err.message}`);
+      }
+      break;
+
     case 'payment.captured':
       if (payment.status !== PAYMENT_STATUS.PAID) {
         payment.status             = PAYMENT_STATUS.PAID;

@@ -30,7 +30,7 @@ const createOrder = async ({ amount, currency = 'INR', receipt, notes = {} }) =>
     currency,
     receipt,
     notes,
-    payment_capture: 1,
+    payment_capture: true,
   });
   logger.info(`[Razorpay] Order created: ${order.id}`);
   return {
@@ -110,4 +110,14 @@ const refund = async (paymentId, amount) => {
   return ref;
 };
 
-module.exports = { createOrder, verifySignature, validateWebhook, fetchPayment, refund };
+/**
+ * Capture an authorized payment.
+ */
+const capturePayment = async (paymentId, amount, currency = 'INR') => {
+  const rz = getInstance();
+  const capture = await rz.payments.capture(paymentId, amount, currency);
+  logger.info(`[Razorpay] Payment captured: ${paymentId} for amount ${amount}`);
+  return capture;
+};
+
+module.exports = { createOrder, verifySignature, validateWebhook, fetchPayment, refund, capturePayment };

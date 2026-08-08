@@ -29,4 +29,8 @@ const refund = async (paymentId, amount) => {
   throw new Error('Stripe provider not yet implemented.');
 };
 
-module.exports = { createOrder, verifySignature, validateWebhook, fetchPayment, refund };
+const capturePayment = async (paymentId, amount, currency = 'INR') => {
+  throw new Error('Stripe provider not yet implemented.');
+};
+
+module.exports = { createOrder, verifySignature, validateWebhook, fetchPayment, refund, capturePayment };
