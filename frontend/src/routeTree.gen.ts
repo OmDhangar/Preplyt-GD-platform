@@ -9,56 +9,46 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AppRouteImport } from './routes/_app'
-import { Route as UpcomingGdsRouteRouteImport } from './routes/upcoming-gds/route'
-import { Route as PricingRouteRouteImport } from './routes/pricing/route'
-import { Route as B2bRouteRouteImport } from './routes/b2b/route'
-import { Route as AboutUsRouteRouteImport } from './routes/about-us/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthRegisterRouteRouteImport } from './routes/auth/register/route'
-import { Route as AuthLoginRouteRouteImport } from './routes/auth/login/route'
-import { Route as AuthForgotPasswordRouteRouteImport } from './routes/auth/forgot-password/route'
-import { Route as AppProfileRouteRouteImport } from './routes/_app/profile/route'
-import { Route as AppNotificationsRouteRouteImport } from './routes/_app/notifications/route'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as AboutUsRouteRouteImport } from './routes/about-us/route'
+import { Route as B2bRouteRouteImport } from './routes/b2b/route'
+import { Route as PricingRouteRouteImport } from './routes/pricing/route'
+import { Route as UpcomingGdsRouteRouteImport } from './routes/upcoming-gds/route'
 import { Route as AppDashboardRouteRouteImport } from './routes/_app/dashboard/route'
-import { Route as AuthVerifyTokenRouteRouteImport } from './routes/auth/verify/$token/route'
-import { Route as AuthResetPasswordTokenRouteRouteImport } from './routes/auth/reset-password/$token/route'
-import { Route as AuthGoogleCallbackRouteRouteImport } from './routes/auth/google/callback/route'
-import { Route as AppTemplatesNewRouteRouteImport } from './routes/_app/templates/new/route'
-import { Route as AppTemplatesIdRouteRouteImport } from './routes/_app/templates/$id/route'
-import { Route as AppSessionsNewRouteRouteImport } from './routes/_app/sessions/new/route'
-import { Route as AppSessionsIdRouteRouteImport } from './routes/_app/sessions/$id/route'
-import { Route as AppResultsSessionIdRouteRouteImport } from './routes/_app/results/$sessionId/route'
-import { Route as AppAdminInstructorsRouteRouteImport } from './routes/_app/admin/instructors/route'
-import { Route as AppAdminInstructorGdsRouteRouteImport } from './routes/_app/admin/instructor-gds/route'
-import { Route as AppAdminB2bRequestsRouteRouteImport } from './routes/_app/admin/b2b-requests/route'
+import { Route as AppNotificationsRouteRouteImport } from './routes/_app/notifications/route'
+import { Route as AppProfileRouteRouteImport } from './routes/_app/profile/route'
+import { Route as AuthForgotPasswordRouteRouteImport } from './routes/auth/forgot-password/route'
+import { Route as AuthLoginRouteRouteImport } from './routes/auth/login/route'
+import { Route as AuthRegisterRouteRouteImport } from './routes/auth/register/route'
 import { Route as AppAdminAnalyticsRouteRouteImport } from './routes/_app/admin/analytics/route'
-import { Route as AppTemplatesIndexRouteRouteImport } from './routes/_app/templates/index/route'
+import { Route as AppAdminB2bRequestsRouteRouteImport } from './routes/_app/admin/b2b-requests/route'
+import { Route as AppAdminInstructorGdsRouteRouteImport } from './routes/_app/admin/instructor-gds/route'
+import { Route as AppAdminInstructorsRouteRouteImport } from './routes/_app/admin/instructors/route'
+import { Route as AppResultsSessionIdRouteRouteImport } from './routes/_app/results/$sessionId/route'
 import { Route as AppSessionsIndexRouteRouteImport } from './routes/_app/sessions/index/route'
-import { Route as AppSessionsJoinCodeRouteRouteImport } from './routes/_app/sessions/join/$code/route'
-import { Route as AppSessionsIdResultsRouteRouteImport } from './routes/_app/sessions/$id/results/route'
-import { Route as AppSessionsIdEvaluateRouteRouteImport } from './routes/_app/sessions/$id/evaluate/route'
+import { Route as AppSessionsIdRouteRouteImport } from './routes/_app/sessions/$id/route'
+import { Route as AppSessionsNewRouteRouteImport } from './routes/_app/sessions/new/route'
+import { Route as AppTemplatesIndexRouteRouteImport } from './routes/_app/templates/index/route'
+import { Route as AppTemplatesIdRouteRouteImport } from './routes/_app/templates/$id/route'
+import { Route as AppTemplatesNewRouteRouteImport } from './routes/_app/templates/new/route'
+import { Route as AuthGoogleCallbackRouteRouteImport } from './routes/auth/google/callback/route'
+import { Route as AuthResetPasswordTokenRouteRouteImport } from './routes/auth/reset-password/$token/route'
+import { Route as AuthVerifyTokenRouteRouteImport } from './routes/auth/verify/$token/route'
 import { Route as AppSessionsIdIndexRouteRouteImport } from './routes/_app/sessions/$id/index/route'
-import { Route as AppSessionsIdEvaluationsReviewRouteRouteImport } from './routes/_app/sessions/$id/evaluations/review/route'
+import { Route as AppSessionsIdEvaluateRouteRouteImport } from './routes/_app/sessions/$id/evaluate/route'
+import { Route as AppSessionsIdResultsRouteRouteImport } from './routes/_app/sessions/$id/results/route'
+import { Route as AppSessionsJoinCodeRouteRouteImport } from './routes/_app/sessions/join/$code/route'
 import { Route as AppSessionsIdEvaluationsIndexRouteRouteImport } from './routes/_app/sessions/$id/evaluations/index/route'
+import { Route as AppSessionsIdEvaluationsReviewRouteRouteImport } from './routes/_app/sessions/$id/evaluations/review/route'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppRoute = AppRouteImport.update({
   id: '/_app',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const UpcomingGdsRouteRoute = UpcomingGdsRouteRouteImport.update({
-  id: '/upcoming-gds',
-  path: '/upcoming-gds',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PricingRouteRoute = PricingRouteRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const B2bRouteRoute = B2bRouteRouteImport.update({
-  id: '/b2b',
-  path: '/b2b',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutUsRouteRoute = AboutUsRouteRouteImport.update({
@@ -66,29 +56,24 @@ const AboutUsRouteRoute = AboutUsRouteRouteImport.update({
   path: '/about-us',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const B2bRouteRoute = B2bRouteRouteImport.update({
+  id: '/b2b',
+  path: '/b2b',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthRegisterRouteRoute = AuthRegisterRouteRouteImport.update({
-  id: '/auth/register',
-  path: '/auth/register',
+const PricingRouteRoute = PricingRouteRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthLoginRouteRoute = AuthLoginRouteRouteImport.update({
-  id: '/auth/login',
-  path: '/auth/login',
+const UpcomingGdsRouteRoute = UpcomingGdsRouteRouteImport.update({
+  id: '/upcoming-gds',
+  path: '/upcoming-gds',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthForgotPasswordRouteRoute = AuthForgotPasswordRouteRouteImport.update({
-  id: '/auth/forgot-password',
-  path: '/auth/forgot-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppProfileRouteRoute = AppProfileRouteRouteImport.update({
-  id: '/profile',
-  path: '/profile',
+const AppDashboardRouteRoute = AppDashboardRouteRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
 const AppNotificationsRouteRoute = AppNotificationsRouteRouteImport.update({
@@ -96,57 +81,35 @@ const AppNotificationsRouteRoute = AppNotificationsRouteRouteImport.update({
   path: '/notifications',
   getParentRoute: () => AppRoute,
 } as any)
-const AppDashboardRouteRoute = AppDashboardRouteRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+const AppProfileRouteRoute = AppProfileRouteRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => AppRoute,
 } as any)
-const AuthVerifyTokenRouteRoute = AuthVerifyTokenRouteRouteImport.update({
-  id: '/auth/verify/$token',
-  path: '/auth/verify/$token',
+const AuthForgotPasswordRouteRoute = AuthForgotPasswordRouteRouteImport.update({
+  id: '/auth/forgot-password',
+  path: '/auth/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthResetPasswordTokenRouteRoute =
-  AuthResetPasswordTokenRouteRouteImport.update({
-    id: '/auth/reset-password/$token',
-    path: '/auth/reset-password/$token',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const AuthGoogleCallbackRouteRoute = AuthGoogleCallbackRouteRouteImport.update({
-  id: '/auth/google/callback',
-  path: '/auth/google/callback',
+const AuthLoginRouteRoute = AuthLoginRouteRouteImport.update({
+  id: '/auth/login',
+  path: '/auth/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppTemplatesNewRouteRoute = AppTemplatesNewRouteRouteImport.update({
-  id: '/templates/new',
-  path: '/templates/new',
+const AuthRegisterRouteRoute = AuthRegisterRouteRouteImport.update({
+  id: '/auth/register',
+  path: '/auth/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppAdminAnalyticsRouteRoute = AppAdminAnalyticsRouteRouteImport.update({
+  id: '/admin/analytics',
+  path: '/admin/analytics',
   getParentRoute: () => AppRoute,
 } as any)
-const AppTemplatesIdRouteRoute = AppTemplatesIdRouteRouteImport.update({
-  id: '/templates/$id',
-  path: '/templates/$id',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSessionsNewRouteRoute = AppSessionsNewRouteRouteImport.update({
-  id: '/sessions/new',
-  path: '/sessions/new',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSessionsIdRouteRoute = AppSessionsIdRouteRouteImport.update({
-  id: '/sessions/$id',
-  path: '/sessions/$id',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppResultsSessionIdRouteRoute =
-  AppResultsSessionIdRouteRouteImport.update({
-    id: '/results/$sessionId',
-    path: '/results/$sessionId',
-    getParentRoute: () => AppRoute,
-  } as any)
-const AppAdminInstructorsRouteRoute =
-  AppAdminInstructorsRouteRouteImport.update({
-    id: '/admin/instructors',
-    path: '/admin/instructors',
+const AppAdminB2bRequestsRouteRoute =
+  AppAdminB2bRequestsRouteRouteImport.update({
+    id: '/admin/b2b-requests',
+    path: '/admin/b2b-requests',
     getParentRoute: () => AppRoute,
   } as any)
 const AppAdminInstructorGdsRouteRoute =
@@ -155,15 +118,31 @@ const AppAdminInstructorGdsRouteRoute =
     path: '/admin/instructor-gds',
     getParentRoute: () => AppRoute,
   } as any)
-const AppAdminB2bRequestsRouteRoute =
-  AppAdminB2bRequestsRouteRouteImport.update({
-    id: '/admin/b2b-requests',
-    path: '/admin/b2b-requests',
+const AppAdminInstructorsRouteRoute =
+  AppAdminInstructorsRouteRouteImport.update({
+    id: '/admin/instructors',
+    path: '/admin/instructors',
     getParentRoute: () => AppRoute,
   } as any)
-const AppAdminAnalyticsRouteRoute = AppAdminAnalyticsRouteRouteImport.update({
-  id: '/admin/analytics',
-  path: '/admin/analytics',
+const AppResultsSessionIdRouteRoute =
+  AppResultsSessionIdRouteRouteImport.update({
+    id: '/results/$sessionId',
+    path: '/results/$sessionId',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppSessionsIndexRouteRoute = AppSessionsIndexRouteRouteImport.update({
+  id: '/sessions/',
+  path: '/sessions',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSessionsIdRouteRoute = AppSessionsIdRouteRouteImport.update({
+  id: '/sessions/$id',
+  path: '/sessions/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSessionsNewRouteRoute = AppSessionsNewRouteRouteImport.update({
+  id: '/sessions/new',
+  path: '/sessions/new',
   getParentRoute: () => AppRoute,
 } as any)
 const AppTemplatesIndexRouteRoute = AppTemplatesIndexRouteRouteImport.update({
@@ -171,16 +150,42 @@ const AppTemplatesIndexRouteRoute = AppTemplatesIndexRouteRouteImport.update({
   path: '/templates',
   getParentRoute: () => AppRoute,
 } as any)
-const AppSessionsIndexRouteRoute = AppSessionsIndexRouteRouteImport.update({
-  id: '/sessions/',
-  path: '/sessions',
+const AppTemplatesIdRouteRoute = AppTemplatesIdRouteRouteImport.update({
+  id: '/templates/$id',
+  path: '/templates/$id',
   getParentRoute: () => AppRoute,
 } as any)
-const AppSessionsJoinCodeRouteRoute =
-  AppSessionsJoinCodeRouteRouteImport.update({
-    id: '/sessions/join/$code',
-    path: '/sessions/join/$code',
-    getParentRoute: () => AppRoute,
+const AppTemplatesNewRouteRoute = AppTemplatesNewRouteRouteImport.update({
+  id: '/templates/new',
+  path: '/templates/new',
+  getParentRoute: () => AppRoute,
+} as any)
+const AuthGoogleCallbackRouteRoute = AuthGoogleCallbackRouteRouteImport.update({
+  id: '/auth/google/callback',
+  path: '/auth/google/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthResetPasswordTokenRouteRoute =
+  AuthResetPasswordTokenRouteRouteImport.update({
+    id: '/auth/reset-password/$token',
+    path: '/auth/reset-password/$token',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AuthVerifyTokenRouteRoute = AuthVerifyTokenRouteRouteImport.update({
+  id: '/auth/verify/$token',
+  path: '/auth/verify/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppSessionsIdIndexRouteRoute = AppSessionsIdIndexRouteRouteImport.update({
+  id: '/',
+  path: '',
+  getParentRoute: () => AppSessionsIdRouteRoute,
+} as any)
+const AppSessionsIdEvaluateRouteRoute =
+  AppSessionsIdEvaluateRouteRouteImport.update({
+    id: '/evaluate',
+    path: '/evaluate',
+    getParentRoute: () => AppSessionsIdRouteRoute,
   } as any)
 const AppSessionsIdResultsRouteRoute =
   AppSessionsIdResultsRouteRouteImport.update({
@@ -188,27 +193,22 @@ const AppSessionsIdResultsRouteRoute =
     path: '/results',
     getParentRoute: () => AppSessionsIdRouteRoute,
   } as any)
-const AppSessionsIdEvaluateRouteRoute =
-  AppSessionsIdEvaluateRouteRouteImport.update({
-    id: '/evaluate',
-    path: '/evaluate',
-    getParentRoute: () => AppSessionsIdRouteRoute,
-  } as any)
-const AppSessionsIdIndexRouteRoute = AppSessionsIdIndexRouteRouteImport.update({
-  id: '/',
-  path: '',
-  getParentRoute: () => AppSessionsIdRouteRoute,
-} as any)
-const AppSessionsIdEvaluationsReviewRouteRoute =
-  AppSessionsIdEvaluationsReviewRouteRouteImport.update({
-    id: '/evaluations/review',
-    path: '/evaluations/review',
-    getParentRoute: () => AppSessionsIdRouteRoute,
+const AppSessionsJoinCodeRouteRoute =
+  AppSessionsJoinCodeRouteRouteImport.update({
+    id: '/sessions/join/$code',
+    path: '/sessions/join/$code',
+    getParentRoute: () => AppRoute,
   } as any)
 const AppSessionsIdEvaluationsIndexRouteRoute =
   AppSessionsIdEvaluationsIndexRouteRouteImport.update({
     id: '/evaluations/',
     path: '/evaluations',
+    getParentRoute: () => AppSessionsIdRouteRoute,
+  } as any)
+const AppSessionsIdEvaluationsReviewRouteRoute =
+  AppSessionsIdEvaluationsReviewRouteRouteImport.update({
+    id: '/evaluations/review',
+    path: '/evaluations/review',
     getParentRoute: () => AppSessionsIdRouteRoute,
   } as any)
 
@@ -431,32 +431,18 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app': {
       id: '/_app'
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/upcoming-gds': {
-      id: '/upcoming-gds'
-      path: '/upcoming-gds'
-      fullPath: '/upcoming-gds'
-      preLoaderRoute: typeof UpcomingGdsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pricing': {
-      id: '/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof PricingRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/b2b': {
-      id: '/b2b'
-      path: '/b2b'
-      fullPath: '/b2b'
-      preLoaderRoute: typeof B2bRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about-us': {
@@ -466,39 +452,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutUsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/b2b': {
+      id: '/b2b'
+      path: '/b2b'
+      fullPath: '/b2b'
+      preLoaderRoute: typeof B2bRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth/register': {
-      id: '/auth/register'
-      path: '/auth/register'
-      fullPath: '/auth/register'
-      preLoaderRoute: typeof AuthRegisterRouteRouteImport
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth/login': {
-      id: '/auth/login'
-      path: '/auth/login'
-      fullPath: '/auth/login'
-      preLoaderRoute: typeof AuthLoginRouteRouteImport
+    '/upcoming-gds': {
+      id: '/upcoming-gds'
+      path: '/upcoming-gds'
+      fullPath: '/upcoming-gds'
+      preLoaderRoute: typeof UpcomingGdsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth/forgot-password': {
-      id: '/auth/forgot-password'
-      path: '/auth/forgot-password'
-      fullPath: '/auth/forgot-password'
-      preLoaderRoute: typeof AuthForgotPasswordRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_app/profile': {
-      id: '/_app/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof AppProfileRouteRouteImport
+    '/_app/dashboard': {
+      id: '/_app/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AppDashboardRouteRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/notifications': {
@@ -508,81 +487,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppNotificationsRouteRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/dashboard': {
-      id: '/_app/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AppDashboardRouteRouteImport
+    '/_app/profile': {
+      id: '/_app/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AppProfileRouteRouteImport
       parentRoute: typeof AppRoute
     }
-    '/auth/verify/$token': {
-      id: '/auth/verify/$token'
-      path: '/auth/verify/$token'
-      fullPath: '/auth/verify/$token'
-      preLoaderRoute: typeof AuthVerifyTokenRouteRouteImport
+    '/auth/forgot-password': {
+      id: '/auth/forgot-password'
+      path: '/auth/forgot-password'
+      fullPath: '/auth/forgot-password'
+      preLoaderRoute: typeof AuthForgotPasswordRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth/reset-password/$token': {
-      id: '/auth/reset-password/$token'
-      path: '/auth/reset-password/$token'
-      fullPath: '/auth/reset-password/$token'
-      preLoaderRoute: typeof AuthResetPasswordTokenRouteRouteImport
+    '/auth/login': {
+      id: '/auth/login'
+      path: '/auth/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof AuthLoginRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth/google/callback': {
-      id: '/auth/google/callback'
-      path: '/auth/google/callback'
-      fullPath: '/auth/google/callback'
-      preLoaderRoute: typeof AuthGoogleCallbackRouteRouteImport
+    '/auth/register': {
+      id: '/auth/register'
+      path: '/auth/register'
+      fullPath: '/auth/register'
+      preLoaderRoute: typeof AuthRegisterRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/templates/new': {
-      id: '/_app/templates/new'
-      path: '/templates/new'
-      fullPath: '/templates/new'
-      preLoaderRoute: typeof AppTemplatesNewRouteRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/templates/$id': {
-      id: '/_app/templates/$id'
-      path: '/templates/$id'
-      fullPath: '/templates/$id'
-      preLoaderRoute: typeof AppTemplatesIdRouteRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/sessions/new': {
-      id: '/_app/sessions/new'
-      path: '/sessions/new'
-      fullPath: '/sessions/new'
-      preLoaderRoute: typeof AppSessionsNewRouteRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/sessions/$id': {
-      id: '/_app/sessions/$id'
-      path: '/sessions/$id'
-      fullPath: '/sessions/$id'
-      preLoaderRoute: typeof AppSessionsIdRouteRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/results/$sessionId': {
-      id: '/_app/results/$sessionId'
-      path: '/results/$sessionId'
-      fullPath: '/results/$sessionId'
-      preLoaderRoute: typeof AppResultsSessionIdRouteRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/admin/instructors': {
-      id: '/_app/admin/instructors'
-      path: '/admin/instructors'
-      fullPath: '/admin/instructors'
-      preLoaderRoute: typeof AppAdminInstructorsRouteRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/admin/instructor-gds': {
-      id: '/_app/admin/instructor-gds'
-      path: '/admin/instructor-gds'
-      fullPath: '/admin/instructor-gds'
-      preLoaderRoute: typeof AppAdminInstructorGdsRouteRouteImport
+    '/_app/admin/analytics': {
+      id: '/_app/admin/analytics'
+      path: '/admin/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AppAdminAnalyticsRouteRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/admin/b2b-requests': {
@@ -592,18 +529,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminB2bRequestsRouteRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/admin/analytics': {
-      id: '/_app/admin/analytics'
-      path: '/admin/analytics'
-      fullPath: '/admin/analytics'
-      preLoaderRoute: typeof AppAdminAnalyticsRouteRouteImport
+    '/_app/admin/instructor-gds': {
+      id: '/_app/admin/instructor-gds'
+      path: '/admin/instructor-gds'
+      fullPath: '/admin/instructor-gds'
+      preLoaderRoute: typeof AppAdminInstructorGdsRouteRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/templates/': {
-      id: '/_app/templates/'
-      path: '/templates'
-      fullPath: '/templates/'
-      preLoaderRoute: typeof AppTemplatesIndexRouteRouteImport
+    '/_app/admin/instructors': {
+      id: '/_app/admin/instructors'
+      path: '/admin/instructors'
+      fullPath: '/admin/instructors'
+      preLoaderRoute: typeof AppAdminInstructorsRouteRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/results/$sessionId': {
+      id: '/_app/results/$sessionId'
+      path: '/results/$sessionId'
+      fullPath: '/results/$sessionId'
+      preLoaderRoute: typeof AppResultsSessionIdRouteRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/sessions/': {
@@ -613,18 +557,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSessionsIndexRouteRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/sessions/join/$code': {
-      id: '/_app/sessions/join/$code'
-      path: '/sessions/join/$code'
-      fullPath: '/sessions/join/$code'
-      preLoaderRoute: typeof AppSessionsJoinCodeRouteRouteImport
+    '/_app/sessions/$id': {
+      id: '/_app/sessions/$id'
+      path: '/sessions/$id'
+      fullPath: '/sessions/$id'
+      preLoaderRoute: typeof AppSessionsIdRouteRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/sessions/$id/results': {
-      id: '/_app/sessions/$id/results'
-      path: '/results'
-      fullPath: '/sessions/$id/results'
-      preLoaderRoute: typeof AppSessionsIdResultsRouteRouteImport
+    '/_app/sessions/new': {
+      id: '/_app/sessions/new'
+      path: '/sessions/new'
+      fullPath: '/sessions/new'
+      preLoaderRoute: typeof AppSessionsNewRouteRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/templates/': {
+      id: '/_app/templates/'
+      path: '/templates'
+      fullPath: '/templates/'
+      preLoaderRoute: typeof AppTemplatesIndexRouteRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/templates/$id': {
+      id: '/_app/templates/$id'
+      path: '/templates/$id'
+      fullPath: '/templates/$id'
+      preLoaderRoute: typeof AppTemplatesIdRouteRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/templates/new': {
+      id: '/_app/templates/new'
+      path: '/templates/new'
+      fullPath: '/templates/new'
+      preLoaderRoute: typeof AppTemplatesNewRouteRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/auth/google/callback': {
+      id: '/auth/google/callback'
+      path: '/auth/google/callback'
+      fullPath: '/auth/google/callback'
+      preLoaderRoute: typeof AuthGoogleCallbackRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/reset-password/$token': {
+      id: '/auth/reset-password/$token'
+      path: '/auth/reset-password/$token'
+      fullPath: '/auth/reset-password/$token'
+      preLoaderRoute: typeof AuthResetPasswordTokenRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/verify/$token': {
+      id: '/auth/verify/$token'
+      path: '/auth/verify/$token'
+      fullPath: '/auth/verify/$token'
+      preLoaderRoute: typeof AuthVerifyTokenRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/sessions/$id/': {
+      id: '/_app/sessions/$id/'
+      path: ''
+      fullPath: '/sessions/$id/'
+      preLoaderRoute: typeof AppSessionsIdIndexRouteRouteImport
       parentRoute: typeof AppSessionsIdRouteRoute
     }
     '/_app/sessions/$id/evaluate': {
@@ -634,11 +627,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSessionsIdEvaluateRouteRouteImport
       parentRoute: typeof AppSessionsIdRouteRoute
     }
-    '/_app/sessions/$id/': {
-      id: '/_app/sessions/$id/'
-      path: ''
-      fullPath: '/sessions/$id/'
-      preLoaderRoute: typeof AppSessionsIdIndexRouteRouteImport
+    '/_app/sessions/$id/results': {
+      id: '/_app/sessions/$id/results'
+      path: '/results'
+      fullPath: '/sessions/$id/results'
+      preLoaderRoute: typeof AppSessionsIdResultsRouteRouteImport
+      parentRoute: typeof AppSessionsIdRouteRoute
+    }
+    '/_app/sessions/join/$code': {
+      id: '/_app/sessions/join/$code'
+      path: '/sessions/join/$code'
+      fullPath: '/sessions/join/$code'
+      preLoaderRoute: typeof AppSessionsJoinCodeRouteRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/sessions/$id/evaluations/': {
+      id: '/_app/sessions/$id/evaluations/'
+      path: '/evaluations'
+      fullPath: '/sessions/$id/evaluations/'
+      preLoaderRoute: typeof AppSessionsIdEvaluationsIndexRouteRouteImport
       parentRoute: typeof AppSessionsIdRouteRoute
     }
     '/_app/sessions/$id/evaluations/review': {
@@ -646,13 +653,6 @@ declare module '@tanstack/react-router' {
       path: '/evaluations/review'
       fullPath: '/sessions/$id/evaluations/review'
       preLoaderRoute: typeof AppSessionsIdEvaluationsReviewRouteRouteImport
-      parentRoute: typeof AppSessionsIdRouteRoute
-    }
-    '/_app/sessions/$id/evaluations/': {
-      id: '/_app/sessions/$id/evaluations/'
-      path: '/evaluations'
-      fullPath: '/sessions/$id/evaluations/'
-      preLoaderRoute: typeof AppSessionsIdEvaluationsIndexRouteRouteImport
       parentRoute: typeof AppSessionsIdRouteRoute
     }
   }

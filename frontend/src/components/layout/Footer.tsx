@@ -111,7 +111,7 @@ export function Footer() {
             © {new Date().getFullYear()} PrepLyt. All rights reserved.
           </div>
           <div className="text-text-muted-dark/70">
-            Moderated live group discussion software.
+            Powered by <span className="text-white/90 font-semibold">Peblonic Technologies</span>
           </div>
         </div>
       </div>
